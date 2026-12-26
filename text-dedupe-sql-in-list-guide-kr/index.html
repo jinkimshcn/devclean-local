@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>텍스트 중복 제거와 SQL IN 목록 가이드 · DevClean Local</title>
+    <meta name="description" content="브라우저에서 줄 중복을 제거하고 목록을 정렬한 뒤 SQL IN (...) 절로 감쌉니다. 빈 줄을 지우고 따옴표를 이스케이프하며 한글을 로컬에서 유지합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide-kr/" />
+    <meta property="og:title" content="텍스트 중복 제거와 SQL IN 목록 가이드" />
+    <meta property="og:description" content="브라우저에서 줄 중복을 제거하고 목록을 정렬한 뒤 SQL IN (...) 절로 감쌉니다. 빈 줄을 지우고 따옴표를 이스케이프하며 한글을 로컬에서 유지합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="텍스트 중복 제거와 SQL IN 목록 가이드" />
+    <meta name="twitter:description" content="브라우저에서 줄 중복을 제거하고 목록을 정렬한 뒤 SQL IN (...) 절로 감쌉니다. 빈 줄을 지우고 따옴표를 이스케이프하며 한글을 로컬에서 유지합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide-kr/","mainEntity":[{"@type":"Question","name":"클리너가 목록을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 중복 제거, 정렬, 감싸기는 브라우저에서만 실행됩니다"}},{"@type":"Question","name":"SQL IN 목록이 따옴표를 이스케이프하나요","acceptedAnswer":{"@type":"Answer","text":"합니다. 값 안의 작은따옴표는 두 개가 되고 빈 줄은 버려집니다"}},{"@type":"Question","name":"Markdown 글머리로도 감쌀 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. Markdown 글머리는 남은 각 줄 앞에 대시를 붙입니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"목록을 정리하고 SQL IN 절 만들기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/text-dedupe-sql-in-list-guide-kr/","description":"브라우저에서 줄 중복을 제거하고 목록을 정렬한 뒤 SQL IN (...) 절로 감쌉니다. 빈 줄을 지우고 따옴표를 이스케이프하며 한글을 로컬에서 유지합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"텍스트 정리 탭에 한 줄에 하나씩 붙여 넣고 줄·단어 카운터를 확인합니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"앞뒤 공백, 빈 줄, 중복을 제거합니다. 조회나 보고서에 순서가 필요하면 정렬합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"SQL IN 목록을 눌러 값을 다듬고 따옴표를 이스케이프한 뒤 절을 복사합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../text-dedupe-sql-in-list-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>텍스트 중복 제거와 SQL IN 목록</h1>
+        <p class="landing-lead">티켓 ID, 이메일, 매장 코드는 지저분한 줄 목록으로 옵니다. 값을 업로드하지 않고 목록을 정리한 뒤 SQL IN 절로 감싸세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=text&lang=ko">텍스트 정리 도구 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>붙여 넣은 목록이 SQL이나 문서에서 실패하는 이유</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>중복 줄과 빈 줄이 남는 경우</h3>
+              <p>보내기 파일은 ID를 반복하고 빈 행을 남깁니다. 개수를 세거나 조회하기 전에 중복과 빈 줄을 제거하세요</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>값 안의 따옴표를 이스케이프하지 않은 경우</h3>
+              <p>O'Brien 같은 이름은 따옴표를 두 번 쓰지 않으면 SQL 문자열이 깨집니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>한 줄씩만 감싸고 IN 절로 묶지 않은 경우</h3>
+              <p>SQL은 줄마다 쉼표가 남은 형태가 아니라 ('a', 'b') 형태를 원합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>정리 동작</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>동작</th><th>결과</th><th>용도</th></tr></thead>
+              <tbody>
+                <tr><td>중복 줄 제거</td><td>처음 나온 고유 행</td><td>ID 목록과 이메일 덤프</td></tr>
+<tr><td>공백 제거와 빈 줄 삭제</td><td>패딩·빈 행 없음</td><td>정렬 또는 감싸기 전</td></tr>
+<tr><td>SQL IN 목록</td><td>('서울', 'O''Brien')</td><td>WHERE id IN (...)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>목록을 정리하고 SQL IN 절 만들기</h2>
+          <ol class="steps"><li>텍스트 정리 탭에 한 줄에 하나씩 붙여 넣고 줄·단어 카운터를 확인합니다</li>
+<li>앞뒤 공백, 빈 줄, 중복을 제거합니다. 조회나 보고서에 순서가 필요하면 정렬합니다</li>
+<li>SQL IN 목록을 눌러 값을 다듬고 따옴표를 이스케이프한 뒤 절을 복사합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>클리너가 목록을 업로드하나요</summary>
+              <p>아닙니다. 중복 제거, 정렬, 감싸기는 브라우저에서만 실행됩니다</p>
+            </details>
+<details>
+              <summary>SQL IN 목록이 따옴표를 이스케이프하나요</summary>
+              <p>합니다. 값 안의 작은따옴표는 두 개가 되고 빈 줄은 버려집니다</p>
+            </details>
+<details>
+              <summary>Markdown 글머리로도 감쌀 수 있나요</summary>
+              <p>가능합니다. Markdown 글머리는 남은 각 줄 앞에 대시를 붙입니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../regex-tester-patterns-guide-kr/">정규식 치트시트와 실무 패턴</a></li>
+<li><a href="../json-to-csv-markdown-guide-kr/">JSON CSV Markdown 표 변환</a></li>
+<li><a href="../local-text-json-diff-guide-kr/">로컬 텍스트와 JSON Diff 검사</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

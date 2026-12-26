@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JSON to CSV and Markdown Table Converter Guide · DevClean Local</title>
+    <meta name="description" content="Convert a JSON array to CSV or a Markdown table in the browser. Validate JSON with line and column errors, keep Korean text intact, and download the result locally" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/" />
+    <meta property="og:title" content="JSON to CSV and Markdown Table Converter Guide" />
+    <meta property="og:description" content="Convert a JSON array to CSV or a Markdown table in the browser. Validate JSON with line and column errors, keep Korean text intact, and download the result locally" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JSON to CSV and Markdown Table Converter Guide" />
+    <meta name="twitter:description" content="Convert a JSON array to CSV or a Markdown table in the browser. Validate JSON with line and column errors, keep Korean text intact, and download the result locally" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/","mainEntity":[{"@type":"Question","name":"Does the converter upload my JSON","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, validation, and conversion run in the browser. Nothing is posted to a server"}},{"@type":"Question","name":"What happens if JSON is invalid","acceptedAnswer":{"@type":"Answer","text":"The tool reports the error with a line and column so you can fix the payload before converting"}},{"@type":"Question","name":"Can I convert CSV back to JSON","acceptedAnswer":{"@type":"Answer","text":"Yes. CSV → JSON treats the first row as headers by default and keeps quoted commas and Korean text"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Convert JSON to CSV or Markdown locally","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/","description":"Convert a JSON array to CSV or a Markdown table in the browser. Validate JSON with line and column errors, keep Korean text intact, and download the result locally","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the JSON array into the JSON ↔ CSV tab and run Validate if the payload looks broken"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Choose To CSV or To Markdown table, then check Korean values and quoted fields in the output"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Copy or download the result. Use CSV → JSON when you need to round-trip a spreadsheet export"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../json-to-csv-markdown-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>JSON to CSV and Markdown Table Converter</h1>
+        <p class="landing-lead">API payloads and config dumps usually arrive as JSON arrays. Spreadsheets want CSV, and docs want a Markdown table. Convert both locally so the payload never leaves the machine</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=json&lang=en">Open JSON ↔ CSV tool</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>Where JSON table conversion usually breaks</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>The JSON is an object, not an array</h3>
+              <p>CSV and Markdown tables need rows. A single object or a nested payload has to be wrapped as an array of records before conversion</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>Keys are missing on some rows</h3>
+              <p>Real exports omit optional fields. A converter should union every key and leave empty cells instead of dropping columns</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>Quotes, commas, and pipes leak into cells</h3>
+              <p>CSV needs doubled quotes. Markdown tables need escaped pipes. Korean text is fine if the file stays UTF-8</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Conversion map</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Input</th><th>Output</th><th>Use</th></tr></thead>
+              <tbody>
+                <tr><td>JSON array of objects</td><td>CSV with a header row</td><td>Excel, Sheets, database import</td></tr>
+<tr><td>JSON array of objects</td><td>Markdown table</td><td>README, ticket, or docs paste</td></tr>
+<tr><td>CSV with quoted commas</td><td>Pretty JSON array</td><td>API fixtures and config checks</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Convert JSON to CSV or Markdown locally</h2>
+          <ol class="steps"><li>Paste the JSON array into the JSON ↔ CSV tab and run Validate if the payload looks broken</li>
+<li>Choose To CSV or To Markdown table, then check Korean values and quoted fields in the output</li>
+<li>Copy or download the result. Use CSV → JSON when you need to round-trip a spreadsheet export</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the converter upload my JSON</summary>
+              <p>No. Parsing, validation, and conversion run in the browser. Nothing is posted to a server</p>
+            </details>
+<details>
+              <summary>What happens if JSON is invalid</summary>
+              <p>The tool reports the error with a line and column so you can fix the payload before converting</p>
+            </details>
+<details>
+              <summary>Can I convert CSV back to JSON</summary>
+              <p>Yes. CSV → JSON treats the first row as headers by default and keeps quoted commas and Korean text</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../regex-tester-patterns-guide/">Regex Cheat Sheet and Practical Patterns</a></li>
+<li><a href="../local-text-json-diff-guide/">Local Text and JSON Diff Checker</a></li>
+<li><a href="../text-dedupe-sql-in-list-guide/">Text Deduplication and SQL IN List Formatter</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

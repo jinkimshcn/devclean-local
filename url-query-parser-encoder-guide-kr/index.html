@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>URL 쿼리 파라미터 파서와 인코더 가이드 · DevClean Local</title>
+    <meta name="description" content="URL을 편집 가능한 쿼리 행으로 나누고 한글 값을 인코딩한 뒤 브라우저에서 URL을 다시 만듭니다. 주소는 서버로 전송되지 않습니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide-kr/" />
+    <meta property="og:title" content="URL 쿼리 파라미터 파서와 인코더 가이드" />
+    <meta property="og:description" content="URL을 편집 가능한 쿼리 행으로 나누고 한글 값을 인코딩한 뒤 브라우저에서 URL을 다시 만듭니다. 주소는 서버로 전송되지 않습니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="URL 쿼리 파라미터 파서와 인코더 가이드" />
+    <meta name="twitter:description" content="URL을 편집 가능한 쿼리 행으로 나누고 한글 값을 인코딩한 뒤 브라우저에서 URL을 다시 만듭니다. 주소는 서버로 전송되지 않습니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide-kr/","mainEntity":[{"@type":"Question","name":"파서가 URL을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 쿼리 분해와 다시 만들기는 브라우저에서만 실행됩니다"}},{"@type":"Question","name":"새 파라미터를 추가할 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 행 추가가 빈 키와 값을 넣고, URL 다시 만들기가 쿼리에 씁니다"}},{"@type":"Question","name":"한글 값도 인코딩되나요","acceptedAnswer":{"@type":"Answer","text":"됩니다. URL 다시 만들기는 표준 쿼리 인코딩을 써서 한글을 퍼센트 인코딩 UTF-8로 바꿉니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"쿼리 문자열을 로컬에서 분해하고 다시 만들기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide-kr/","description":"URL을 편집 가능한 쿼리 행으로 나누고 한글 값을 인코딩한 뒤 브라우저에서 URL을 다시 만듭니다. 주소는 서버로 전송되지 않습니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"URL · Base64 · 시간 탭에 전체 URL을 붙여 넣고 쿼리 분해를 실행합니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"한글을 포함해 표의 키와 값을 수정합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"URL 다시 만들기를 누르고 인코딩된 주소를 복사합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../url-query-parser-encoder-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>URL 쿼리 파라미터 파서와 인코더</h1>
+        <p class="landing-lead">캠페인 링크와 검색 URL은 ? 뒤에 값을 숨깁니다. 쿼리를 로컬에서 나누고 각 키와 값을 고친 뒤, 한글이 올바르게 담기도록 인코딩된 URL을 다시 만드세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=codec&lang=ko">URL 쿼리 파서 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>붙여 넣은 뒤 깨지는 쿼리 문자열</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>한글 값을 인코딩하지 않은 경우</h3>
+              <p>쿼리의 생 서울은 다음 단계에서 바뀔 수 있습니다. URL을 분해하고 다시 만들어 값을 퍼센트 인코딩하세요</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>값 안의 앰퍼샌드가 쌍을 가른 경우</h3>
+              <p>인코딩되지 않은 &amp; 는 새 파라미터를 시작합니다. 값을 인코딩한 뒤 표에서 URL을 다시 만드세요</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>온라인 파서에 전체 URL을 붙여 넣은 경우</h3>
+              <p>내부 링크에는 토큰이나 고객 ID가 들어갈 수 있습니다. 분해는 이 기기에서 끝내세요</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>쿼리 작업 흐름</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>단계</th><th>도구 동작</th><th>결과</th></tr></thead>
+              <tbody>
+                <tr><td>URL 붙여넣기</td><td>쿼리 분해</td><td>편집 가능한 키·값 행</td></tr>
+<tr><td>값 수정</td><td>URL 다시 만들기</td><td>인코딩된 쿼리</td></tr>
+<tr><td>값 하나 인코딩</td><td>URL 인코딩</td><td>퍼센트 인코딩 텍스트</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>쿼리 문자열을 로컬에서 분해하고 다시 만들기</h2>
+          <ol class="steps"><li>URL · Base64 · 시간 탭에 전체 URL을 붙여 넣고 쿼리 분해를 실행합니다</li>
+<li>한글을 포함해 표의 키와 값을 수정합니다</li>
+<li>URL 다시 만들기를 누르고 인코딩된 주소를 복사합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>파서가 URL을 업로드하나요</summary>
+              <p>아닙니다. 쿼리 분해와 다시 만들기는 브라우저에서만 실행됩니다</p>
+            </details>
+<details>
+              <summary>새 파라미터를 추가할 수 있나요</summary>
+              <p>가능합니다. 행 추가가 빈 키와 값을 넣고, URL 다시 만들기가 쿼리에 씁니다</p>
+            </details>
+<details>
+              <summary>한글 값도 인코딩되나요</summary>
+              <p>됩니다. URL 다시 만들기는 표준 쿼리 인코딩을 써서 한글을 퍼센트 인코딩 UTF-8로 바꿉니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../utf8-base64-url-encode-guide-kr/">UTF-8 Base64와 URL 인코딩</a></li>
+<li><a href="../regex-tester-patterns-guide-kr/">정규식 치트시트와 실무 패턴</a></li>
+<li><a href="../jwt-decoder-expiration-guide-kr/">JWT 토큰 디코더와 만료 확인</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

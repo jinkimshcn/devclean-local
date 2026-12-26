@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Unix 타임스탬프 ISO-8601 KST UTC 변환 가이드 · DevClean Local</title>
+    <meta name="description" content="Unix 초 또는 밀리초를 브라우저에서 ISO-8601, UTC, Asia/Seoul KST로 바꿉니다. 단위를 자동 감지하고 변환을 로컬에서 끝냅니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide-kr/" />
+    <meta property="og:title" content="Unix 타임스탬프 ISO-8601 KST UTC 변환 가이드" />
+    <meta property="og:description" content="Unix 초 또는 밀리초를 브라우저에서 ISO-8601, UTC, Asia/Seoul KST로 바꿉니다. 단위를 자동 감지하고 변환을 로컬에서 끝냅니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Unix 타임스탬프 ISO-8601 KST UTC 변환 가이드" />
+    <meta name="twitter:description" content="Unix 초 또는 밀리초를 브라우저에서 ISO-8601, UTC, Asia/Seoul KST로 바꿉니다. 단위를 자동 감지하고 변환을 로컬에서 끝냅니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide-kr/","mainEntity":[{"@type":"Question","name":"자동은 초와 밀리초를 어떻게 구분하나요","acceptedAnswer":{"@type":"Answer","text":"절댓값이 1e12 이상이면 밀리초, 그보다 작으면 초로 봅니다"}},{"@type":"Question","name":"KST는 Asia/Seoul을 쓰나요","acceptedAnswer":{"@type":"Answer","text":"합니다. 변환기는 같은 순간을 Asia/Seoul과 UTC로 표시합니다"}},{"@type":"Question","name":"변환 값이 업로드되나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 날짜 계산은 브라우저에서만 실행됩니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Unix 시간을 ISO, UTC, KST로 변환하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide-kr/","description":"Unix 초 또는 밀리초를 브라우저에서 ISO-8601, UTC, Asia/Seoul KST로 바꿉니다. 단위를 자동 감지하고 변환을 로컬에서 끝냅니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"URL · Base64 · 시간 탭에 Unix 값을 붙여 넣거나 지금을 누릅니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"단위를 자동에 두거나, 출처를 알면 초 또는 밀리초로 고정합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"ISO-8601, UTC, KST를 함께 읽습니다. ISO 문자열을 넣으면 Unix로 되돌릴 수 있습니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../unix-timestamp-kst-utc-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>Unix 타임스탬프를 ISO-8601, KST, UTC로 변환</h1>
+        <p class="landing-lead">로그에는 10자리 초와 13자리 밀리초가 섞입니다. 값을 로컬에서 변환하고 같은 시각을 ISO-8601, UTC, 한국 표준시로 함께 읽으세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=codec&lang=ko">타임스탬프 변환기 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>타임스탬프 변환이 틀어지는 지점</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>초를 밀리초로 읽은 경우</h3>
+              <p>10자리 값은 보통 초입니다. 밀리초로 넣으면 1970년으로 가서 로그가 깨진 것처럼 보입니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>표시 시간대를 로컬만으로 가정한 경우</h3>
+              <p>UTC 시각은 KST보다 9시간 이릅니다. 한국 티켓이나 보고서에는 둘 다 적는 편이 안전합니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>ISO 문자열에 오프셋이 없는 경우</h3>
+              <p>시간대 없는 날짜는 로컬 시간으로 해석될 수 있습니다. Unix로 되돌릴 때는 Z 또는 +09:00을 붙이세요</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>같은 순간, 세 시계</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>형식</th><th>예시</th><th>메모</th></tr></thead>
+              <tbody>
+                <tr><td>Unix 초</td><td>0</td><td>1970-01-01 00:00:00 UTC</td></tr>
+<tr><td>ISO-8601</td><td>1970-01-01T00:00:00.000Z</td><td>기계가 읽기 쉬운 시각</td></tr>
+<tr><td>KST</td><td>1970-01-01 09:00:00 Asia/Seoul</td><td>UTC보다 9시간 뒤</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Unix 시간을 ISO, UTC, KST로 변환하기</h2>
+          <ol class="steps"><li>URL · Base64 · 시간 탭에 Unix 값을 붙여 넣거나 지금을 누릅니다</li>
+<li>단위를 자동에 두거나, 출처를 알면 초 또는 밀리초로 고정합니다</li>
+<li>ISO-8601, UTC, KST를 함께 읽습니다. ISO 문자열을 넣으면 Unix로 되돌릴 수 있습니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>자동은 초와 밀리초를 어떻게 구분하나요</summary>
+              <p>절댓값이 1e12 이상이면 밀리초, 그보다 작으면 초로 봅니다</p>
+            </details>
+<details>
+              <summary>KST는 Asia/Seoul을 쓰나요</summary>
+              <p>합니다. 변환기는 같은 순간을 Asia/Seoul과 UTC로 표시합니다</p>
+            </details>
+<details>
+              <summary>변환 값이 업로드되나요</summary>
+              <p>아닙니다. 날짜 계산은 브라우저에서만 실행됩니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../utf8-base64-url-encode-guide-kr/">UTF-8 Base64와 URL 인코딩</a></li>
+<li><a href="../local-text-json-diff-guide-kr/">로컬 텍스트와 JSON Diff 검사</a></li>
+<li><a href="../json-to-csv-markdown-guide-kr/">JSON CSV Markdown 표 변환</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

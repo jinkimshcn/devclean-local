@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Remove Duplicate Lines and Sort Lists Locally · DevClean Local</title>
+    <meta name="description" content="Deduplicate lines, drop blanks, and sort a list A-Z or numerically in the browser. Keep Korean text local and copy the cleaned list" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/" />
+    <meta property="og:title" content="Remove Duplicate Lines and Sort Lists Locally" />
+    <meta property="og:description" content="Deduplicate lines, drop blanks, and sort a list A-Z or numerically in the browser. Keep Korean text local and copy the cleaned list" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Remove Duplicate Lines and Sort Lists Locally" />
+    <meta name="twitter:description" content="Deduplicate lines, drop blanks, and sort a list A-Z or numerically in the browser. Keep Korean text local and copy the cleaned list" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/","mainEntity":[{"@type":"Question","name":"Does the cleaner upload the list","acceptedAnswer":{"@type":"Answer","text":"No. Trim, dedupe, and sort run in the browser only"}},{"@type":"Question","name":"Does dedupe keep the first copy","acceptedAnswer":{"@type":"Answer","text":"Yes. Later repeats are dropped and first-seen order stays until you sort"}},{"@type":"Question","name":"Can I sort Korean lines","acceptedAnswer":{"@type":"Answer","text":"Yes. A-Z sort uses the active language locale so Hangul order stays readable"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Remove duplicate lines and sort a list locally","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/","description":"Deduplicate lines, drop blanks, and sort a list A-Z or numerically in the browser. Keep Korean text local and copy the cleaned list","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste one item per line into the Text Cleaner and check the live counters"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Trim, remove blank lines, and deduplicate"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Sort A-Z, Z-A, numeric, or by length, then copy the output"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../remove-duplicate-lines-sort-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>Remove Duplicate Lines and Sort Lists Locally</h1>
+        <p class="landing-lead">Email dumps and ID lists repeat the same row. Clean the list on this device: trim, drop blanks, remove duplicates, then sort before you paste into a sheet or query</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=text&lang=en">Open Text Cleaner</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>List cleanup mistakes</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>Duplicates differed only by spaces</h3>
+              <p>Trim each line before deduping or 서울 and 서울 with padding stay as two rows</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>Blank lines inflated the count</h3>
+              <p>Remove blank lines before you report a unique total</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>The list was uploaded to a sorter site</h3>
+              <p>Customer emails and store codes should not leave the machine. Local sort avoids that upload</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Cleanup order</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Action</th><th>Result</th><th>When</th></tr></thead>
+              <tbody>
+                <tr><td>Trim lines</td><td>No leading or trailing spaces</td><td>First</td></tr>
+<tr><td>Remove blank lines</td><td>No empty rows</td><td>Before counting</td></tr>
+<tr><td>Deduplicate lines</td><td>First-seen unique rows</td><td>Before sort or SQL wrap</td></tr>
+<tr><td>A-Z or numeric sort</td><td>Stable order</td><td>Before paste</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Remove duplicate lines and sort a list locally</h2>
+          <ol class="steps"><li>Paste one item per line into the Text Cleaner and check the live counters</li>
+<li>Trim, remove blank lines, and deduplicate</li>
+<li>Sort A-Z, Z-A, numeric, or by length, then copy the output</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the cleaner upload the list</summary>
+              <p>No. Trim, dedupe, and sort run in the browser only</p>
+            </details>
+<details>
+              <summary>Does dedupe keep the first copy</summary>
+              <p>Yes. Later repeats are dropped and first-seen order stays until you sort</p>
+            </details>
+<details>
+              <summary>Can I sort Korean lines</summary>
+              <p>Yes. A-Z sort uses the active language locale so Hangul order stays readable</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../text-dedupe-sql-in-list-guide/">Text Deduplication and SQL IN List Formatter</a></li>
+<li><a href="../regex-tester-patterns-guide/">Regex Cheat Sheet and Practical Patterns</a></li>
+<li><a href="../csv-to-json-utf8-guide/">CSV to JSON Converter and UTF-8 Cleanup</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

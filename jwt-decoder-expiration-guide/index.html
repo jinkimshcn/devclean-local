@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JWT Token Decoder and Expiration Checker · DevClean Local</title>
+    <meta name="description" content="Decode a JWT header and payload in the browser, convert exp iat and nbf to KST and UTC, and read a live Valid or Expired badge without sending the token anywhere" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/" />
+    <meta property="og:title" content="JWT Token Decoder and Expiration Checker" />
+    <meta property="og:description" content="Decode a JWT header and payload in the browser, convert exp iat and nbf to KST and UTC, and read a live Valid or Expired badge without sending the token anywhere" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JWT Token Decoder and Expiration Checker" />
+    <meta name="twitter:description" content="Decode a JWT header and payload in the browser, convert exp iat and nbf to KST and UTC, and read a live Valid or Expired badge without sending the token anywhere" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/","mainEntity":[{"@type":"Question","name":"Does the decoder upload the token","acceptedAnswer":{"@type":"Answer","text":"No. Header and payload decoding run in the browser. The token is never sent anywhere"}},{"@type":"Question","name":"Does DevClean Local verify the signature","acceptedAnswer":{"@type":"Answer","text":"No. The page states 100% Local — Signature Not Verified & Token Never Sent Anywhere"}},{"@type":"Question","name":"Can Korean claims survive decoding","acceptedAnswer":{"@type":"Answer","text":"Yes. Payload bytes are decoded as UTF-8, so Hangul names and cities stay intact"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Decode a JWT and check expiration locally","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/","description":"Decode a JWT header and payload in the browser, convert exp iat and nbf to KST and UTC, and read a live Valid or Expired badge without sending the token anywhere","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Open the JWT tab and paste the token, with or without a Bearer prefix"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Read the header, payload, and exp iat nbf rows in UTC and KST"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Use the live Valid or Expired badge. Treat the result as inspection only, not signature verification"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../jwt-decoder-expiration-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>JWT Token Decoder and Expiration Checker</h1>
+        <p class="landing-lead">Support tickets often paste a Bearer token and ask whether it is still valid. Decode the header and payload locally, convert the time claims, and keep the signature unverified on purpose</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=jwt&lang=en">Open JWT decoder</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>Where JWT inspection usually goes wrong</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>The token was pasted into an online decoder</h3>
+              <p>A JWT can carry user IDs, roles, and Korean names. Decode it on this device so the token is never uploaded</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>exp was read as milliseconds</h3>
+              <p>JWT NumericDate values are Unix seconds. A 10-digit exp is seconds, and the checker prints both UTC and Asia/Seoul</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>A decoded payload was treated as verified</h3>
+              <p>Anyone can Base64URL-decode a token. This tool states that the signature is not verified</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Time claims</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Claim</th><th>Meaning</th><th>Readout</th></tr></thead>
+              <tbody>
+                <tr><td>exp</td><td>Expiration time</td><td>Expired when now is at or after exp</td></tr>
+<tr><td>iat</td><td>Issued at</td><td>Shown in UTC and KST</td></tr>
+<tr><td>nbf</td><td>Not before</td><td>Pending until that instant</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Decode a JWT and check expiration locally</h2>
+          <ol class="steps"><li>Open the JWT tab and paste the token, with or without a Bearer prefix</li>
+<li>Read the header, payload, and exp iat nbf rows in UTC and KST</li>
+<li>Use the live Valid or Expired badge. Treat the result as inspection only, not signature verification</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the decoder upload the token</summary>
+              <p>No. Header and payload decoding run in the browser. The token is never sent anywhere</p>
+            </details>
+<details>
+              <summary>Does DevClean Local verify the signature</summary>
+              <p>No. The page states 100% Local — Signature Not Verified &amp; Token Never Sent Anywhere</p>
+            </details>
+<details>
+              <summary>Can Korean claims survive decoding</summary>
+              <p>Yes. Payload bytes are decoded as UTF-8, so Hangul names and cities stay intact</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../utf8-base64-url-encode-guide/">UTF-8 Base64 and URL Encoding</a></li>
+<li><a href="../unix-timestamp-kst-utc-guide/">Unix Timestamp to ISO-8601, KST, and UTC</a></li>
+<li><a href="../cron-expression-builder-guide/">Cron Expression Syntax and Schedule Generator</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

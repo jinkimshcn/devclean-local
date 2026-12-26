@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cron 식 문법과 일정 생성 가이드 · DevClean Local</title>
+    <meta name="description" content="표준 5필드 Cron 식을 해석하고 쉬운 말로 설명한 뒤 다음 5회 실행 시각을 브라우저에서 KST와 UTC로 미리 봅니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide-kr/" />
+    <meta property="og:title" content="Cron 식 문법과 일정 생성 가이드" />
+    <meta property="og:description" content="표준 5필드 Cron 식을 해석하고 쉬운 말로 설명한 뒤 다음 5회 실행 시각을 브라우저에서 KST와 UTC로 미리 봅니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cron 식 문법과 일정 생성 가이드" />
+    <meta name="twitter:description" content="표준 5필드 Cron 식을 해석하고 쉬운 말로 설명한 뒤 다음 5회 실행 시각을 브라우저에서 KST와 UTC로 미리 봅니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide-kr/","mainEntity":[{"@type":"Question","name":"초 단위 6필드도 지원하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 이 빌더는 crontab에서 쓰는 표준 5필드 형식을 해석합니다"}},{"@type":"Question","name":"다음 실행은 어느 시간대를 쓰나요","acceptedAnswer":{"@type":"Answer","text":"일정은 Asia/Seoul 기준으로 계산하고, 각 실행을 UTC로도 표시합니다"}},{"@type":"Question","name":"식이 서버로 전송되나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 해석, 설명, 다음 실행 계산은 브라우저에서만 실행됩니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Cron 식을 설명하고 다음 실행을 미리 보기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide-kr/","description":"표준 5필드 Cron 식을 해석하고 쉬운 말로 설명한 뒤 다음 5회 실행 시각을 브라우저에서 KST와 UTC로 미리 봅니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"Cron 탭에서 프리셋을 불러오거나 5필드 식을 붙여 넣습니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"분 시 일 월 요일 드롭다운으로 식을 다시 만듭니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"설명을 읽고 다음 5회 KST와 UTC 실행 시각을 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../cron-expression-builder-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>Cron 식 문법과 일정 생성</h1>
+        <p class="landing-lead">복사한 crontab 한 줄은 잘못 읽기 쉽습니다. 5필드 식을 만들거나 붙여 넣고, 설명과 Asia/Seoul·UTC 다음 다섯 실행 시각을 배포 전에 확인하세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=cron&lang=ko">Cron 빌더 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>Cron 줄이 엉뚱한 시각에 도는 이유</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>필드 순서를 짐작한 경우</h3>
+              <p>표준 Cron은 분, 시, 일, 월, 요일입니다. 시와 분을 바꾸면 09:00이 00:09가 됩니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>시간대를 가정한 경우</h3>
+              <p>한국 업무의 매일 9시는 보통 Asia/Seoul 09:00이며 UTC로는 00:00입니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>요일과 일을 동시에 제한한 경우</h3>
+              <p>두 일 필드가 모두 지정되면 고전 Cron은 둘 중 하나만 맞아도 실행합니다. 설명만 믿지 말고 다음 5회를 확인하세요</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>실무 프리셋</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>프리셋</th><th>식</th><th>의미</th></tr></thead>
+              <tbody>
+                <tr><td>5분마다</td><td>*/5 * * * *</td><td>매 5분</td></tr>
+<tr><td>매시</td><td>0 * * * *</td><td>매시 0분</td></tr>
+<tr><td>매일 09시</td><td>0 9 * * *</td><td>매일 KST 09:00</td></tr>
+<tr><td>평일 09시</td><td>0 9 * * 1-5</td><td>월–금 KST 09:00</td></tr>
+<tr><td>매월 1일</td><td>0 0 1 * *</td><td>1일 자정</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Cron 식을 설명하고 다음 실행을 미리 보기</h2>
+          <ol class="steps"><li>Cron 탭에서 프리셋을 불러오거나 5필드 식을 붙여 넣습니다</li>
+<li>분 시 일 월 요일 드롭다운으로 식을 다시 만듭니다</li>
+<li>설명을 읽고 다음 5회 KST와 UTC 실행 시각을 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>초 단위 6필드도 지원하나요</summary>
+              <p>아닙니다. 이 빌더는 crontab에서 쓰는 표준 5필드 형식을 해석합니다</p>
+            </details>
+<details>
+              <summary>다음 실행은 어느 시간대를 쓰나요</summary>
+              <p>일정은 Asia/Seoul 기준으로 계산하고, 각 실행을 UTC로도 표시합니다</p>
+            </details>
+<details>
+              <summary>식이 서버로 전송되나요</summary>
+              <p>아닙니다. 해석, 설명, 다음 실행 계산은 브라우저에서만 실행됩니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../unix-timestamp-kst-utc-guide-kr/">Unix 타임스탬프를 ISO-8601, KST, UTC로 변환</a></li>
+<li><a href="../jwt-decoder-expiration-guide-kr/">JWT 토큰 디코더와 만료 확인</a></li>
+<li><a href="../json-formatter-validator-guide-kr/">JSON 포맷터, 검증, 문법 오류 수정</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
