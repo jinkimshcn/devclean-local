@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>중복 줄 제거와 목록 정렬 가이드 · DevClean Local</title>
+    <meta name="description" content="브라우저에서 줄 중복을 제거하고 빈 줄을 지운 뒤 목록을 A-Z 또는 숫자로 정렬합니다. 한글을 로컬에서 유지하고 정리된 목록을 복사합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide-kr/" />
+    <meta property="og:title" content="중복 줄 제거와 목록 정렬 가이드" />
+    <meta property="og:description" content="브라우저에서 줄 중복을 제거하고 빈 줄을 지운 뒤 목록을 A-Z 또는 숫자로 정렬합니다. 한글을 로컬에서 유지하고 정리된 목록을 복사합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="중복 줄 제거와 목록 정렬 가이드" />
+    <meta name="twitter:description" content="브라우저에서 줄 중복을 제거하고 빈 줄을 지운 뒤 목록을 A-Z 또는 숫자로 정렬합니다. 한글을 로컬에서 유지하고 정리된 목록을 복사합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide-kr/","mainEntity":[{"@type":"Question","name":"클리너가 목록을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 다듬기, 중복 제거, 정렬은 브라우저에서만 실행됩니다"}},{"@type":"Question","name":"중복 제거가 첫 복사본을 남기나요","acceptedAnswer":{"@type":"Answer","text":"남깁니다. 이후 반복은 버려지고, 정렬하기 전까지 처음 나온 순서가 유지됩니다"}},{"@type":"Question","name":"한글 줄도 정렬할 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. A-Z 정렬은 현재 언어 로캘을 써서 한글 순서를 읽기 쉽게 유지합니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"중복 줄을 제거하고 목록을 로컬에서 정렬하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/remove-duplicate-lines-sort-guide-kr/","description":"브라우저에서 줄 중복을 제거하고 빈 줄을 지운 뒤 목록을 A-Z 또는 숫자로 정렬합니다. 한글을 로컬에서 유지하고 정리된 목록을 복사합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"텍스트 정리 탭에 한 줄에 하나씩 붙여 넣고 실시간 카운터를 확인합니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"앞뒤 공백, 빈 줄, 중복을 제거합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"A-Z, Z-A, 숫자, 길이로 정렬한 뒤 출력을 복사합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../remove-duplicate-lines-sort-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>중복 줄 제거와 목록 로컬 정렬</h1>
+        <p class="landing-lead">이메일 덤프와 ID 목록은 같은 행을 반복합니다. 이 기기에서 공백을 다듬고 빈 줄과 중복을 제거한 뒤, 시트나 조회에 붙이기 전에 정렬하세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=text&lang=ko">텍스트 정리 도구 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>목록 정리에서 생기는 실수</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>공백만 다른 중복을 남긴 경우</h3>
+              <p>중복 제거 전에 각 줄을 다듬지 않으면 서울과 패딩된 서울이 두 행으로 남습니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>빈 줄이 개수를 부풀린 경우</h3>
+              <p>고유 개수를 보고하기 전에 빈 줄을 제거하세요</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>정렬 사이트에 목록을 올린 경우</h3>
+              <p>고객 이메일과 매장 코드는 기기를 떠나면 안 됩니다. 로컬 정렬은 그 업로드를 피합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>정리 순서</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>동작</th><th>결과</th><th>시점</th></tr></thead>
+              <tbody>
+                <tr><td>앞뒤 공백 제거</td><td>앞뒤 공백 없음</td><td>먼저</td></tr>
+<tr><td>빈 줄 제거</td><td>빈 행 없음</td><td>개수 세기 전</td></tr>
+<tr><td>중복 줄 제거</td><td>처음 나온 고유 행</td><td>정렬 또는 SQL 감싸기 전</td></tr>
+<tr><td>A-Z 또는 숫자 정렬</td><td>안정된 순서</td><td>붙여넣기 전</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>중복 줄을 제거하고 목록을 로컬에서 정렬하기</h2>
+          <ol class="steps"><li>텍스트 정리 탭에 한 줄에 하나씩 붙여 넣고 실시간 카운터를 확인합니다</li>
+<li>앞뒤 공백, 빈 줄, 중복을 제거합니다</li>
+<li>A-Z, Z-A, 숫자, 길이로 정렬한 뒤 출력을 복사합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>클리너가 목록을 업로드하나요</summary>
+              <p>아닙니다. 다듬기, 중복 제거, 정렬은 브라우저에서만 실행됩니다</p>
+            </details>
+<details>
+              <summary>중복 제거가 첫 복사본을 남기나요</summary>
+              <p>남깁니다. 이후 반복은 버려지고, 정렬하기 전까지 처음 나온 순서가 유지됩니다</p>
+            </details>
+<details>
+              <summary>한글 줄도 정렬할 수 있나요</summary>
+              <p>가능합니다. A-Z 정렬은 현재 언어 로캘을 써서 한글 순서를 읽기 쉽게 유지합니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../text-dedupe-sql-in-list-guide-kr/">텍스트 중복 제거와 SQL IN 목록</a></li>
+<li><a href="../regex-tester-patterns-guide-kr/">정규식 치트시트와 실무 패턴</a></li>
+<li><a href="../csv-to-json-utf8-guide-kr/">CSV JSON 변환과 UTF-8 정리</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

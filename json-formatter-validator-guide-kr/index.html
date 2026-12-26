@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JSON 포맷터 검증과 문법 오류 수정 가이드 · DevClean Local</title>
+    <meta name="description" content="브라우저에서 JSON을 정렬·압축·검증합니다. 행과 열 오류를 확인하고 한글을 유지한 채 변환 전에 페이로드를 고칩니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide-kr/" />
+    <meta property="og:title" content="JSON 포맷터 검증과 문법 오류 수정 가이드" />
+    <meta property="og:description" content="브라우저에서 JSON을 정렬·압축·검증합니다. 행과 열 오류를 확인하고 한글을 유지한 채 변환 전에 페이로드를 고칩니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JSON 포맷터 검증과 문법 오류 수정 가이드" />
+    <meta name="twitter:description" content="브라우저에서 JSON을 정렬·압축·검증합니다. 행과 열 오류를 확인하고 한글을 유지한 채 변환 전에 페이로드를 고칩니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide-kr/","mainEntity":[{"@type":"Question","name":"포맷터가 JSON을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 파싱과 정렬은 브라우저에서만 실행됩니다"}},{"@type":"Question","name":"JSON이 어디서 깨졌는지 볼 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 잘못된 JSON은 이유와 함께 행·열을 보여 줍니다"}},{"@type":"Question","name":"한글이 유지되나요","acceptedAnswer":{"@type":"Answer","text":"유지됩니다. 파서는 한글을 포함한 유니코드 문자열 값을 그대로 둡니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"JSON을 로컬에서 정렬하고 검증하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide-kr/","description":"브라우저에서 JSON을 정렬·압축·검증합니다. 행과 열 오류를 확인하고 한글을 유지한 채 변환 전에 페이로드를 고칩니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"JSON ↔ CSV 탭에 페이로드를 붙여 넣고 검증을 실행합니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"실패하면 표시된 행과 열을 고친 뒤 정렬합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"JSON이 유효해진 다음에만 CSV 또는 Markdown으로 변환합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../json-formatter-validator-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>JSON 포맷터, 검증, 문법 오류 수정</h1>
+        <p class="landing-lead">끝 쉼표나 빠진 따옴표 하나로 API 픽스처가 깨집니다. JSON을 로컬에서 정렬·검증한 뒤에만 CSV나 Markdown 표로 넘어가세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=json&lang=ko">JSON 포맷터 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>왕복을 낭비하는 JSON 오류</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>마지막 필드 뒤에 쉼표가 남은 경우</h3>
+              <p>JSON은 마지막 키나 배열 항목 뒤 쉼표를 허용하지 않습니다. 검증기가 행과 열을 알려 줍니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>시트에서 따옴표나 이스케이프가 복사된 경우</h3>
+              <p>둥근 따옴표와 깨진 \u 이스케이프는 파싱에 실패합니다. 원문을 붙여 넣고 정확한 오류를 읽으세요</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>포맷터 사이트에 파일을 올린 경우</h3>
+              <p>설정과 고객 기록은 기기에 남아야 합니다. 로컬 정렬은 그 업로드를 피합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>포맷터 동작</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>동작</th><th>결과</th><th>용도</th></tr></thead>
+              <tbody>
+                <tr><td>정렬</td><td>들여쓴 JSON</td><td>검토와 Diff</td></tr>
+<tr><td>압축</td><td>한 줄 JSON</td><td>짧은 픽스처</td></tr>
+<tr><td>검증</td><td>행·열 오류</td><td>변환 전 수정</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>JSON을 로컬에서 정렬하고 검증하기</h2>
+          <ol class="steps"><li>JSON ↔ CSV 탭에 페이로드를 붙여 넣고 검증을 실행합니다</li>
+<li>실패하면 표시된 행과 열을 고친 뒤 정렬합니다</li>
+<li>JSON이 유효해진 다음에만 CSV 또는 Markdown으로 변환합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>포맷터가 JSON을 업로드하나요</summary>
+              <p>아닙니다. 파싱과 정렬은 브라우저에서만 실행됩니다</p>
+            </details>
+<details>
+              <summary>JSON이 어디서 깨졌는지 볼 수 있나요</summary>
+              <p>가능합니다. 잘못된 JSON은 이유와 함께 행·열을 보여 줍니다</p>
+            </details>
+<details>
+              <summary>한글이 유지되나요</summary>
+              <p>유지됩니다. 파서는 한글을 포함한 유니코드 문자열 값을 그대로 둡니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../csv-to-json-utf8-guide-kr/">CSV JSON 변환과 UTF-8 정리</a></li>
+<li><a href="../json-to-csv-markdown-guide-kr/">JSON CSV Markdown 표 변환</a></li>
+<li><a href="../local-text-json-diff-guide-kr/">로컬 텍스트와 JSON Diff 검사</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

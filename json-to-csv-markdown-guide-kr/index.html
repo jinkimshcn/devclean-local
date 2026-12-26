@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JSON CSV Markdown 표 변환 가이드 · DevClean Local</title>
+    <meta name="description" content="브라우저에서 JSON 배열을 CSV 또는 Markdown 표로 바꿉니다. 행과 열 위치로 JSON 오류를 확인하고 한글을 유지한 채 로컬에서 저장합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide-kr/" />
+    <meta property="og:title" content="JSON CSV Markdown 표 변환 가이드" />
+    <meta property="og:description" content="브라우저에서 JSON 배열을 CSV 또는 Markdown 표로 바꿉니다. 행과 열 위치로 JSON 오류를 확인하고 한글을 유지한 채 로컬에서 저장합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JSON CSV Markdown 표 변환 가이드" />
+    <meta name="twitter:description" content="브라우저에서 JSON 배열을 CSV 또는 Markdown 표로 바꿉니다. 행과 열 위치로 JSON 오류를 확인하고 한글을 유지한 채 로컬에서 저장합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide-kr/","mainEntity":[{"@type":"Question","name":"변환기가 JSON을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 파싱, 검증, 변환은 브라우저에서만 실행되며 서버로 전송되지 않습니다"}},{"@type":"Question","name":"JSON이 잘못되면 어떻게 되나요","acceptedAnswer":{"@type":"Answer","text":"오류 메시지와 함께 행·열 위치를 보여 주므로 변환 전에 페이로드를 고칠 수 있습니다"}},{"@type":"Question","name":"CSV를 다시 JSON으로 바꿀 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. CSV → JSON은 기본적으로 첫 행을 헤더로 쓰고 따옴표 쉼표와 한글을 유지합니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"JSON을 CSV 또는 Markdown으로 로컬 변환하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/json-to-csv-markdown-guide-kr/","description":"브라우저에서 JSON 배열을 CSV 또는 Markdown 표로 바꿉니다. 행과 열 위치로 JSON 오류를 확인하고 한글을 유지한 채 로컬에서 저장합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"JSON ↔ CSV 탭에 JSON 배열을 붙여 넣고, 깨져 보이면 먼저 검증합니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"CSV로 또는 Markdown 표로를 누른 뒤 한글 값과 따옴표 필드가 유지됐는지 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"결과를 복사하거나 받습니다. 시트보내기를 되돌릴 때는 CSV → JSON을 씁니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../json-to-csv-markdown-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>JSON CSV Markdown 표 변환</h1>
+        <p class="landing-lead">API 응답과 설정 파일은 JSON 배열로 오고, 시트는 CSV를, 문서는 Markdown 표를 원합니다. 변환을 브라우저 안에서 끝내면 데이터가 기기를 떠나지 않습니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=json&lang=ko">JSON ↔ CSV 도구 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>JSON 표 변환이 깨지는 지점</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>JSON이 배열이 아니라 객체인 경우</h3>
+              <p>CSV와 Markdown 표는 행이 필요합니다. 단일 객체나 중첩 페이로드는 레코드 배열로 감싼 뒤 변환해야 합니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>일부 행에 키가 빠진 경우</h3>
+              <p>실제보내기 파일은 선택 필드를 생략합니다. 변환기는 모든 키를 합치고 빈 칸을 남겨야 열이 사라지지 않습니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>따옴표, 쉼표, 파이프가 칸에 섞인 경우</h3>
+              <p>CSV는 따옴표를 두 번 써야 하고 Markdown 표는 파이프를 이스케이프해야 합니다. UTF-8이면 한글은 그대로 유지됩니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>변환 대응표</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>입력</th><th>출력</th><th>용도</th></tr></thead>
+              <tbody>
+                <tr><td>객체 JSON 배열</td><td>헤더가 있는 CSV</td><td>Excel, Sheets, DB 가져오기</td></tr>
+<tr><td>객체 JSON 배열</td><td>Markdown 표</td><td>README, 티켓, 문서 붙여넣기</td></tr>
+<tr><td>따옴표 CSV</td><td>정렬된 JSON 배열</td><td>API 픽스처와 설정 점검</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>JSON을 CSV 또는 Markdown으로 로컬 변환하기</h2>
+          <ol class="steps"><li>JSON ↔ CSV 탭에 JSON 배열을 붙여 넣고, 깨져 보이면 먼저 검증합니다</li>
+<li>CSV로 또는 Markdown 표로를 누른 뒤 한글 값과 따옴표 필드가 유지됐는지 확인합니다</li>
+<li>결과를 복사하거나 받습니다. 시트보내기를 되돌릴 때는 CSV → JSON을 씁니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>변환기가 JSON을 업로드하나요</summary>
+              <p>아닙니다. 파싱, 검증, 변환은 브라우저에서만 실행되며 서버로 전송되지 않습니다</p>
+            </details>
+<details>
+              <summary>JSON이 잘못되면 어떻게 되나요</summary>
+              <p>오류 메시지와 함께 행·열 위치를 보여 주므로 변환 전에 페이로드를 고칠 수 있습니다</p>
+            </details>
+<details>
+              <summary>CSV를 다시 JSON으로 바꿀 수 있나요</summary>
+              <p>가능합니다. CSV → JSON은 기본적으로 첫 행을 헤더로 쓰고 따옴표 쉼표와 한글을 유지합니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../regex-tester-patterns-guide-kr/">정규식 치트시트와 실무 패턴</a></li>
+<li><a href="../local-text-json-diff-guide-kr/">로컬 텍스트와 JSON Diff 검사</a></li>
+<li><a href="../text-dedupe-sql-in-list-guide-kr/">텍스트 중복 제거와 SQL IN 목록</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

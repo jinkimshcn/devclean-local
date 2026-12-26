@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>URL Query Parameter Parser and Encoder · DevClean Local</title>
+    <meta name="description" content="Parse a URL into editable query rows, encode Korean values, and rebuild the URL in the browser without sending the address to a server" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/" />
+    <meta property="og:title" content="URL Query Parameter Parser and Encoder" />
+    <meta property="og:description" content="Parse a URL into editable query rows, encode Korean values, and rebuild the URL in the browser without sending the address to a server" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="URL Query Parameter Parser and Encoder" />
+    <meta name="twitter:description" content="Parse a URL into editable query rows, encode Korean values, and rebuild the URL in the browser without sending the address to a server" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/","mainEntity":[{"@type":"Question","name":"Does the parser upload the URL","acceptedAnswer":{"@type":"Answer","text":"No. Query parsing and rebuild run in the browser only"}},{"@type":"Question","name":"Can I add a new parameter","acceptedAnswer":{"@type":"Answer","text":"Yes. Add row inserts an empty key and value, then Rebuild URL writes it into the query"}},{"@type":"Question","name":"Are Korean values encoded","acceptedAnswer":{"@type":"Answer","text":"Yes. Rebuild URL uses standard query encoding so Hangul becomes percent-encoded UTF-8"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Parse, edit, and rebuild a query string locally","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/url-query-parser-encoder-guide/","description":"Parse a URL into editable query rows, encode Korean values, and rebuild the URL in the browser without sending the address to a server","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the full URL into the URL · Base64 · Time tab and run Parse query"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Edit keys and values in the table, including Korean text"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Click Rebuild URL and copy the encoded address"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../url-query-parser-encoder-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>URL Query Parameter Parser and Encoder</h1>
+        <p class="landing-lead">Campaign links and search URLs hide values after ?. Parse the query locally, edit each key and value, then rebuild an encoded URL that still carries Hangul correctly</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=codec&lang=en">Open URL query parser</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>Query strings that break after a paste</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>Korean values were left unencoded</h3>
+              <p>A raw 서울 in a query can be rewritten by the next hop. Parse the URL and rebuild it so values are percent-encoded</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>An ampersand inside a value split the pair</h3>
+              <p>Unencoded &amp; starts a new parameter. Encode the value, then rebuild the URL from the table</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>The full URL was pasted into an online parser</h3>
+              <p>Internal links can contain tokens or customer IDs. Keep parsing on this device</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Query workflow</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Step</th><th>Tool action</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Paste the URL</td><td>Parse query</td><td>Editable key and value rows</td></tr>
+<tr><td>Change a value</td><td>Rebuild URL</td><td>Encoded query string</td></tr>
+<tr><td>Encode one value</td><td>URL encode</td><td>Percent-encoded text</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Parse, edit, and rebuild a query string locally</h2>
+          <ol class="steps"><li>Paste the full URL into the URL · Base64 · Time tab and run Parse query</li>
+<li>Edit keys and values in the table, including Korean text</li>
+<li>Click Rebuild URL and copy the encoded address</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the parser upload the URL</summary>
+              <p>No. Query parsing and rebuild run in the browser only</p>
+            </details>
+<details>
+              <summary>Can I add a new parameter</summary>
+              <p>Yes. Add row inserts an empty key and value, then Rebuild URL writes it into the query</p>
+            </details>
+<details>
+              <summary>Are Korean values encoded</summary>
+              <p>Yes. Rebuild URL uses standard query encoding so Hangul becomes percent-encoded UTF-8</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../utf8-base64-url-encode-guide/">UTF-8 Base64 and URL Encoding</a></li>
+<li><a href="../regex-tester-patterns-guide/">Regex Cheat Sheet and Practical Patterns</a></li>
+<li><a href="../jwt-decoder-expiration-guide/">JWT Token Decoder and Expiration Checker</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

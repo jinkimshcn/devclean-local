@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CSV JSON 변환과 UTF-8 정리 가이드 · DevClean Local</title>
+    <meta name="description" content="브라우저에서 CSV를 JSON 배열로 바꾸고 따옴표 쉼표와 한글 UTF-8을 유지합니다. 쉼표, 탭, 세미콜론 구분자를 고를 수 있습니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide-kr/" />
+    <meta property="og:title" content="CSV JSON 변환과 UTF-8 정리 가이드" />
+    <meta property="og:description" content="브라우저에서 CSV를 JSON 배열로 바꾸고 따옴표 쉼표와 한글 UTF-8을 유지합니다. 쉼표, 탭, 세미콜론 구분자를 고를 수 있습니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CSV JSON 변환과 UTF-8 정리 가이드" />
+    <meta name="twitter:description" content="브라우저에서 CSV를 JSON 배열로 바꾸고 따옴표 쉼표와 한글 UTF-8을 유지합니다. 쉼표, 탭, 세미콜론 구분자를 고를 수 있습니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide-kr/","mainEntity":[{"@type":"Question","name":"CSV JSON 변환이 시트를 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 파싱과 변환은 브라우저에서만 실행됩니다"}},{"@type":"Question","name":"따옴표 안 쉼표가 한 필드에 남나요","acceptedAnswer":{"@type":"Answer","text":"남습니다. 따옴표 CSV 필드는 안쪽 쉼표와 이스케이프된 따옴표를 유지합니다"}},{"@type":"Question","name":"JSON을 다시 CSV로 바꿀 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. CSV로는 객체 키의 합집합으로 헤더 행을 씁니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"브라우저를 벗어나지 않고 CSV를 JSON으로 바꾸기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide-kr/","description":"브라우저에서 CSV를 JSON 배열로 바꾸고 따옴표 쉼표와 한글 UTF-8을 유지합니다. 쉼표, 탭, 세미콜론 구분자를 고를 수 있습니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"JSON ↔ CSV 탭에 CSV를 붙여 넣고 구분자를 고릅니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"헤더가 없다면 첫 행을 헤더로 사용을 끕니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"CSV → JSON을 실행하고 한글 값을 확인한 뒤 배열을 복사하거나 받습니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../csv-to-json-utf8-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>CSV JSON 변환과 UTF-8 정리</h1>
+        <p class="landing-lead">시트보내기는 따옴표 안의 쉼표를 숨기고 한글 헤더를 담는 경우가 많습니다. CSV를 로컬에서 바꾸고 첫 행을 키로 쓰며, JSON에서도 서울이 그대로 읽히는지 확인하세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=json&lang=ko">CSV → JSON 도구 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>행이 뒤섞이는 CSV JSON 변환</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>따옴표 쉼표를 열로 나눈 경우</h3>
+              <p>&quot;Ada, L&quot; 같은 칸은 한 필드로 남아야 합니다. 변환기는 쉼표마다 자르지 않고 따옴표를 지킵니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>구분자가 쉼표가 아닌 경우</h3>
+              <p>일부보내기는 탭이나 세미콜론을 씁니다. 변환 전에 구분자를 고르세요</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>파일이 옛 인코딩으로 저장된 경우</h3>
+              <p>텍스트가 UTF-8이면 한글 헤더가 유지됩니다. 로컬에서 변환하고 JSON 출력의 서울을 확인하세요</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>CSV JSON 대응</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>입력</th><th>설정</th><th>출력</th></tr></thead>
+              <tbody>
+                <tr><td>헤더와 레코드</td><td>첫 행을 헤더로 사용</td><td>객체 배열</td></tr>
+<tr><td>따옴표 쉼표</td><td>쉼표 구분자</td><td>칸마다 JSON 필드 하나</td></tr>
+<tr><td>탭 구분보내기</td><td>탭 구분자</td><td>같은 객체 키</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>브라우저를 벗어나지 않고 CSV를 JSON으로 바꾸기</h2>
+          <ol class="steps"><li>JSON ↔ CSV 탭에 CSV를 붙여 넣고 구분자를 고릅니다</li>
+<li>헤더가 없다면 첫 행을 헤더로 사용을 끕니다</li>
+<li>CSV → JSON을 실행하고 한글 값을 확인한 뒤 배열을 복사하거나 받습니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>CSV JSON 변환이 시트를 업로드하나요</summary>
+              <p>아닙니다. 파싱과 변환은 브라우저에서만 실행됩니다</p>
+            </details>
+<details>
+              <summary>따옴표 안 쉼표가 한 필드에 남나요</summary>
+              <p>남습니다. 따옴표 CSV 필드는 안쪽 쉼표와 이스케이프된 따옴표를 유지합니다</p>
+            </details>
+<details>
+              <summary>JSON을 다시 CSV로 바꿀 수 있나요</summary>
+              <p>가능합니다. CSV로는 객체 키의 합집합으로 헤더 행을 씁니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../json-formatter-validator-guide-kr/">JSON 포맷터, 검증, 문법 오류 수정</a></li>
+<li><a href="../json-to-csv-markdown-guide-kr/">JSON CSV Markdown 표 변환</a></li>
+<li><a href="../remove-duplicate-lines-sort-guide-kr/">중복 줄 제거와 목록 로컬 정렬</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

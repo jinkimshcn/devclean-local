@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>CSV to JSON Converter and UTF-8 Cleanup · DevClean Local</title>
+    <meta name="description" content="Convert CSV to a JSON array in the browser, keep quoted commas and Korean UTF-8 text, and choose comma tab or semicolon delimiters" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/" />
+    <meta property="og:title" content="CSV to JSON Converter and UTF-8 Cleanup" />
+    <meta property="og:description" content="Convert CSV to a JSON array in the browser, keep quoted commas and Korean UTF-8 text, and choose comma tab or semicolon delimiters" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CSV to JSON Converter and UTF-8 Cleanup" />
+    <meta name="twitter:description" content="Convert CSV to a JSON array in the browser, keep quoted commas and Korean UTF-8 text, and choose comma tab or semicolon delimiters" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/","mainEntity":[{"@type":"Question","name":"Does CSV to JSON upload the sheet","acceptedAnswer":{"@type":"Answer","text":"No. Parsing and conversion run in the browser only"}},{"@type":"Question","name":"Can quoted commas stay in one field","acceptedAnswer":{"@type":"Answer","text":"Yes. Quoted CSV fields keep inner commas and escaped quotes"}},{"@type":"Question","name":"Can I convert JSON back to CSV","acceptedAnswer":{"@type":"Answer","text":"Yes. To CSV writes a header row from the union of object keys"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Convert CSV to JSON without leaving the browser","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/csv-to-json-utf8-guide/","description":"Convert CSV to a JSON array in the browser, keep quoted commas and Korean UTF-8 text, and choose comma tab or semicolon delimiters","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the CSV into the JSON ↔ CSV tab and choose the delimiter"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Leave First row is header on unless the file has no header"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Run CSV → JSON, confirm Korean values, then copy or download the array"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../csv-to-json-utf8-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>CSV to JSON Converter and UTF-8 Cleanup</h1>
+        <p class="landing-lead">Spreadsheet exports hide commas inside quotes and often carry Korean headers. Convert the CSV locally, keep the first row as keys, and download JSON that still reads 서울 correctly</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=json&lang=en">Open CSV → JSON tool</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>CSV to JSON conversions that scramble rows</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>Quoted commas were split as columns</h3>
+              <p>A cell such as &quot;Ada, L&quot; must stay one field. The converter honors quotes instead of splitting on every comma</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>The delimiter was not a comma</h3>
+              <p>Some exports use tabs or semicolons. Pick the delimiter before converting</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>The file was saved as a legacy encoding</h3>
+              <p>Korean headers survive when the text is UTF-8. Convert locally and check 서울 in the JSON output</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>CSV to JSON map</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Input</th><th>Setting</th><th>Output</th></tr></thead>
+              <tbody>
+                <tr><td>Header row plus records</td><td>First row is header</td><td>Array of objects</td></tr>
+<tr><td>Quoted commas</td><td>Comma delimiter</td><td>One JSON field per cell</td></tr>
+<tr><td>Tab-separated export</td><td>Tab delimiter</td><td>Same object keys</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Convert CSV to JSON without leaving the browser</h2>
+          <ol class="steps"><li>Paste the CSV into the JSON ↔ CSV tab and choose the delimiter</li>
+<li>Leave First row is header on unless the file has no header</li>
+<li>Run CSV → JSON, confirm Korean values, then copy or download the array</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does CSV to JSON upload the sheet</summary>
+              <p>No. Parsing and conversion run in the browser only</p>
+            </details>
+<details>
+              <summary>Can quoted commas stay in one field</summary>
+              <p>Yes. Quoted CSV fields keep inner commas and escaped quotes</p>
+            </details>
+<details>
+              <summary>Can I convert JSON back to CSV</summary>
+              <p>Yes. To CSV writes a header row from the union of object keys</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../json-formatter-validator-guide/">JSON Formatter, Validator, and Syntax Error Fixer</a></li>
+<li><a href="../json-to-csv-markdown-guide/">JSON to CSV and Markdown Table Converter</a></li>
+<li><a href="../remove-duplicate-lines-sort-guide/">Remove Duplicate Lines and Sort Lists Locally</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

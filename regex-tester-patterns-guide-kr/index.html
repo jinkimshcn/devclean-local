@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>정규식 치트시트와 실무 패턴 · DevClean Local</title>
+    <meta name="description" content="이메일, URL, 전화번호, ISO 날짜, 통화 정규식을 브라우저에서 바로 시험합니다. 캡처 그룹과 플래그를 확인하고 중복 없는 추출 목록을 만듭니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide-kr/" />
+    <meta property="og:title" content="정규식 치트시트와 실무 패턴" />
+    <meta property="og:description" content="이메일, URL, 전화번호, ISO 날짜, 통화 정규식을 브라우저에서 바로 시험합니다. 캡처 그룹과 플래그를 확인하고 중복 없는 추출 목록을 만듭니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="정규식 치트시트와 실무 패턴" />
+    <meta name="twitter:description" content="이메일, URL, 전화번호, ISO 날짜, 통화 정규식을 브라우저에서 바로 시험합니다. 캡처 그룹과 플래그를 확인하고 중복 없는 추출 목록을 만듭니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide-kr/","mainEntity":[{"@type":"Question","name":"정규식 테스터가 텍스트를 서버로 보내나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 붙여 넣은 텍스트에 대해서만 브라우저에서 매칭합니다"}},{"@type":"Question","name":"중복 없는 일치 목록을 뽑을 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 추출 중복 제거는 처음 나온 순서를 유지하고 반복을 버립니다"}},{"@type":"Question","name":"패턴이 잘못되면 어떻게 되나요","acceptedAnswer":{"@type":"Answer","text":"정규식 오류를 보여 주고 페이지는 중단되지 않습니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"로컬에서 패턴을 시험하고 추출하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/regex-tester-patterns-guide-kr/","description":"이메일, URL, 전화번호, ISO 날짜, 통화 정규식을 브라우저에서 바로 시험합니다. 캡처 그룹과 플래그를 확인하고 중복 없는 추출 목록을 만듭니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"정규식 탭에서 필드 프리셋을 불러오거나 패턴과 플래그를 직접 넣습니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"대상 텍스트를 붙여 넣고 한글·영문 실제 문장에서 하이라이트와 캡처 그룹을 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"원본 또는 중복 제거 목록을 추출한 뒤 복사하거나 받습니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../regex-tester-patterns-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>정규식 치트시트와 실무 패턴</h1>
+        <p class="landing-lead">업무 텍스트에는 이메일, URL, 한국 전화번호, ISO 날짜, 원화·달러 금액이 섞입니다. 스크립트에 넣기 전에 실제 문장으로 패턴을 시험하세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=regex&lang=ko">정규식 도구 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>복사한 정규식이 실무 텍스트에서 실패하는 이유</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>플래그가 빠진 경우</h3>
+              <p>g가 없으면 첫 일치만 보입니다. i가 없으면 이메일과 URL의 대문자를 놓칩니다. m과 s는 줄 시작과 점 매칭을 바꿉니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>예시가 실제 데이터보다 깨끗한 경우</h3>
+              <p>한국 전화번호는 010, 02, +82 형식이 섞입니다. 통화는 ₩, $, 원, 천 단위 쉼표가 함께 나옵니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>캡처 그룹을 확인하지 않은 경우</h3>
+              <p>전체 일치는 성공해도 필요한 그룹이 비어 있을 수 있습니다. 목록을 추출하기 전에 캡처 표를 확인하세요</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>필드 프리셋</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>필드</th><th>패턴 초점</th><th>자주 쓰는 플래그</th></tr></thead>
+              <tbody>
+                <tr><td>이메일</td><td>local@domain 과 TLD</td><td>gi</td></tr>
+<tr><td>URL</td><td>http 또는 https 링크</td><td>gi</td></tr>
+<tr><td>한국 전화번호</td><td>010, 지역번호, +82</td><td>g</td></tr>
+<tr><td>ISO 날짜</td><td>YYYY-MM-DD 와 선택 시각</td><td>g</td></tr>
+<tr><td>KRW / USD</td><td>₩, $, 원, 천 단위 쉼표</td><td>gi</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>로컬에서 패턴을 시험하고 추출하기</h2>
+          <ol class="steps"><li>정규식 탭에서 필드 프리셋을 불러오거나 패턴과 플래그를 직접 넣습니다</li>
+<li>대상 텍스트를 붙여 넣고 한글·영문 실제 문장에서 하이라이트와 캡처 그룹을 확인합니다</li>
+<li>원본 또는 중복 제거 목록을 추출한 뒤 복사하거나 받습니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>정규식 테스터가 텍스트를 서버로 보내나요</summary>
+              <p>아닙니다. 붙여 넣은 텍스트에 대해서만 브라우저에서 매칭합니다</p>
+            </details>
+<details>
+              <summary>중복 없는 일치 목록을 뽑을 수 있나요</summary>
+              <p>가능합니다. 추출 중복 제거는 처음 나온 순서를 유지하고 반복을 버립니다</p>
+            </details>
+<details>
+              <summary>패턴이 잘못되면 어떻게 되나요</summary>
+              <p>정규식 오류를 보여 주고 페이지는 중단되지 않습니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../text-dedupe-sql-in-list-guide-kr/">텍스트 중복 제거와 SQL IN 목록</a></li>
+<li><a href="../json-to-csv-markdown-guide-kr/">JSON CSV Markdown 표 변환</a></li>
+<li><a href="../utf8-base64-url-encode-guide-kr/">UTF-8 Base64와 URL 인코딩</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

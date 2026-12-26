@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Cron Expression Syntax and Schedule Generator · DevClean Local</title>
+    <meta name="description" content="Parse a standard 5-field cron expression, explain it in plain language, and preview the next 5 run times in KST and UTC in the browser" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/" />
+    <meta property="og:title" content="Cron Expression Syntax and Schedule Generator" />
+    <meta property="og:description" content="Parse a standard 5-field cron expression, explain it in plain language, and preview the next 5 run times in KST and UTC in the browser" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cron Expression Syntax and Schedule Generator" />
+    <meta name="twitter:description" content="Parse a standard 5-field cron expression, explain it in plain language, and preview the next 5 run times in KST and UTC in the browser" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/","mainEntity":[{"@type":"Question","name":"Does the cron tool support 6-field seconds","acceptedAnswer":{"@type":"Answer","text":"No. This builder parses the standard 5-field form used by crontab"}},{"@type":"Question","name":"Which timezone is used for next runs","acceptedAnswer":{"@type":"Answer","text":"The schedule is evaluated in Asia/Seoul, then each run is also printed in UTC"}},{"@type":"Question","name":"Is the expression sent to a server","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, explanation, and next-run math run in the browser only"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Explain a cron expression and preview the next runs","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/cron-expression-builder-guide/","description":"Parse a standard 5-field cron expression, explain it in plain language, and preview the next 5 run times in KST and UTC in the browser","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Open the Cron tab and load a preset, or paste a 5-field expression"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Use the minute hour day month weekday dropdowns to rebuild the expression"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Read the explanation and confirm the next 5 KST and UTC run times"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../cron-expression-builder-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>Cron Expression Syntax and Schedule Generator</h1>
+        <p class="landing-lead">A copied crontab line is easy to misread. Build or paste a 5-field expression, read the plain-language explanation, and check the next five Asia/Seoul and UTC run times before you deploy</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=cron&lang=en">Open Cron builder</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>Why a cron line fires at the wrong time</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>The field order was guessed</h3>
+              <p>Standard cron is minute, hour, day of month, month, weekday. Swapping hour and minute turns 09:00 into 00:09</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>The timezone was assumed</h3>
+              <p>Daily 9 AM for a Korean office usually means 09:00 Asia/Seoul, which is 00:00 UTC</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>Weekday and day-of-month were both restricted</h3>
+              <p>When both day fields are set, classic cron matches if either field matches. Check the next 5 runs instead of trusting the text</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Practical presets</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Preset</th><th>Expression</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>Every 5 min</td><td>*/5 * * * *</td><td>At every fifth minute</td></tr>
+<tr><td>Hourly</td><td>0 * * * *</td><td>At minute 0 of every hour</td></tr>
+<tr><td>Daily 9 AM</td><td>0 9 * * *</td><td>Every day at 09:00 KST</td></tr>
+<tr><td>Weekdays 9 AM</td><td>0 9 * * 1-5</td><td>Monday to Friday at 09:00 KST</td></tr>
+<tr><td>Monthly 1st</td><td>0 0 1 * *</td><td>Midnight on day 1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Explain a cron expression and preview the next runs</h2>
+          <ol class="steps"><li>Open the Cron tab and load a preset, or paste a 5-field expression</li>
+<li>Use the minute hour day month weekday dropdowns to rebuild the expression</li>
+<li>Read the explanation and confirm the next 5 KST and UTC run times</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the cron tool support 6-field seconds</summary>
+              <p>No. This builder parses the standard 5-field form used by crontab</p>
+            </details>
+<details>
+              <summary>Which timezone is used for next runs</summary>
+              <p>The schedule is evaluated in Asia/Seoul, then each run is also printed in UTC</p>
+            </details>
+<details>
+              <summary>Is the expression sent to a server</summary>
+              <p>No. Parsing, explanation, and next-run math run in the browser only</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../unix-timestamp-kst-utc-guide/">Unix Timestamp to ISO-8601, KST, and UTC</a></li>
+<li><a href="../jwt-decoder-expiration-guide/">JWT Token Decoder and Expiration Checker</a></li>
+<li><a href="../json-formatter-validator-guide/">JSON Formatter, Validator, and Syntax Error Fixer</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

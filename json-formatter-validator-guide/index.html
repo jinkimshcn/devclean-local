@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JSON Formatter Validator and Syntax Error Fixer · DevClean Local</title>
+    <meta name="description" content="Pretty-print, minify, and validate JSON in the browser. See line and column errors, keep Korean text intact, and fix the payload before converting it" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/" />
+    <meta property="og:title" content="JSON Formatter Validator and Syntax Error Fixer" />
+    <meta property="og:description" content="Pretty-print, minify, and validate JSON in the browser. See line and column errors, keep Korean text intact, and fix the payload before converting it" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JSON Formatter Validator and Syntax Error Fixer" />
+    <meta name="twitter:description" content="Pretty-print, minify, and validate JSON in the browser. See line and column errors, keep Korean text intact, and fix the payload before converting it" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/","mainEntity":[{"@type":"Question","name":"Does the formatter upload my JSON","acceptedAnswer":{"@type":"Answer","text":"No. Parsing and formatting run in the browser only"}},{"@type":"Question","name":"Can I see where JSON broke","acceptedAnswer":{"@type":"Answer","text":"Yes. Invalid JSON reports a reason plus line and column"}},{"@type":"Question","name":"Does Korean text stay intact","acceptedAnswer":{"@type":"Answer","text":"Yes. The parser keeps Unicode string values, including Hangul"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Format and validate JSON locally","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/json-formatter-validator-guide/","description":"Pretty-print, minify, and validate JSON in the browser. See line and column errors, keep Korean text intact, and fix the payload before converting it","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the payload into the JSON ↔ CSV tab and run Validate"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"If it fails, fix the reported line and column, then Pretty-print"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Convert to CSV or Markdown only after the JSON is valid"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../json-formatter-validator-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>JSON Formatter, Validator, and Syntax Error Fixer</h1>
+        <p class="landing-lead">A trailing comma or a missing quote can break an API fixture. Format and validate the JSON locally, then jump to CSV or a Markdown table only after the payload parses</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=json&lang=en">Open JSON formatter</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>JSON errors that waste a round trip</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>A trailing comma was left after the last field</h3>
+              <p>JSON does not allow a comma after the final key or array item. The validator reports the line and column</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>Quotes or escapes were copied from a spreadsheet</h3>
+              <p>Smart quotes and broken \u escapes fail to parse. Paste the raw payload and read the exact error</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>The file was uploaded to a formatter site</h3>
+              <p>Configs and customer records should stay on the machine. Local pretty-print avoids that upload</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Formatter actions</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Action</th><th>Result</th><th>Use</th></tr></thead>
+              <tbody>
+                <tr><td>Pretty-print</td><td>Indented JSON</td><td>Review and diff</td></tr>
+<tr><td>Minify</td><td>Single-line JSON</td><td>Compact fixtures</td></tr>
+<tr><td>Validate</td><td>Line and column errors</td><td>Fix before convert</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Format and validate JSON locally</h2>
+          <ol class="steps"><li>Paste the payload into the JSON ↔ CSV tab and run Validate</li>
+<li>If it fails, fix the reported line and column, then Pretty-print</li>
+<li>Convert to CSV or Markdown only after the JSON is valid</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the formatter upload my JSON</summary>
+              <p>No. Parsing and formatting run in the browser only</p>
+            </details>
+<details>
+              <summary>Can I see where JSON broke</summary>
+              <p>Yes. Invalid JSON reports a reason plus line and column</p>
+            </details>
+<details>
+              <summary>Does Korean text stay intact</summary>
+              <p>Yes. The parser keeps Unicode string values, including Hangul</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../csv-to-json-utf8-guide/">CSV to JSON Converter and UTF-8 Cleanup</a></li>
+<li><a href="../json-to-csv-markdown-guide/">JSON to CSV and Markdown Table Converter</a></li>
+<li><a href="../local-text-json-diff-guide/">Local Text and JSON Diff Checker</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

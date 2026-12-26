@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Unix Timestamp to ISO-8601 KST UTC Converter · DevClean Local</title>
+    <meta name="description" content="Convert Unix seconds or milliseconds to ISO-8601, UTC, and Asia/Seoul KST in the browser. Detect the unit automatically and keep the conversion local" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/" />
+    <meta property="og:title" content="Unix Timestamp to ISO-8601 KST UTC Converter" />
+    <meta property="og:description" content="Convert Unix seconds or milliseconds to ISO-8601, UTC, and Asia/Seoul KST in the browser. Detect the unit automatically and keep the conversion local" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Unix Timestamp to ISO-8601 KST UTC Converter" />
+    <meta name="twitter:description" content="Convert Unix seconds or milliseconds to ISO-8601, UTC, and Asia/Seoul KST in the browser. Detect the unit automatically and keep the conversion local" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/","mainEntity":[{"@type":"Question","name":"How does Auto detect seconds versus milliseconds","acceptedAnswer":{"@type":"Answer","text":"Values with absolute size 1e12 or greater are treated as milliseconds. Smaller values are treated as seconds"}},{"@type":"Question","name":"Does KST use Asia/Seoul","acceptedAnswer":{"@type":"Answer","text":"Yes. The converter formats the instant in Asia/Seoul and UTC with the same clock time rules"}},{"@type":"Question","name":"Is the conversion uploaded","acceptedAnswer":{"@type":"Answer","text":"No. Date math runs in the browser only"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Convert Unix time to ISO, UTC, and KST","inLanguage":"en","url":"https://jinkimshcn.github.io/devclean-local/unix-timestamp-kst-utc-guide/","description":"Convert Unix seconds or milliseconds to ISO-8601, UTC, and Asia/Seoul KST in the browser. Detect the unit automatically and keep the conversion local","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Open the URL · Base64 · Time tab and paste a Unix value, or click Now"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Leave the unit on Auto, or force seconds or milliseconds if the source is known"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Read ISO-8601, UTC, and KST together. Paste an ISO string to convert back to Unix"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=en">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% Browser Local · Input Never Leaves Your Device</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../unix-timestamp-kst-utc-guide-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Field guide</p>
+        <h1>Unix Timestamp to ISO-8601, KST, and UTC</h1>
+        <p class="landing-lead">Logs mix 10-digit seconds and 13-digit milliseconds. Convert the value locally and read the same instant as ISO-8601, UTC, and Korea Standard Time</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=codec&lang=en">Open timestamp converter</a>
+          <a class="btn" href="../?lang=en">DevClean Local home</a>
+        </p>
+        <section>
+          <h2>Where timestamp conversion goes wrong</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>Seconds were treated as milliseconds</h3>
+              <p>A 10-digit value is usually seconds. Feeding it as milliseconds lands in 1970 and looks like a corrupt log</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>The display zone was assumed to be local only</h3>
+              <p>A UTC instant is 9 hours earlier than KST. Always print both when the ticket or report is Korean</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>The ISO string had no offset</h3>
+              <p>A bare datetime can be parsed as local time. Prefer an explicit Z or +09:00 when converting back to Unix</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Same instant, three clocks</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Form</th><th>Example</th><th>Notes</th></tr></thead>
+              <tbody>
+                <tr><td>Unix seconds</td><td>0</td><td>1970-01-01 00:00:00 UTC</td></tr>
+<tr><td>ISO-8601</td><td>1970-01-01T00:00:00.000Z</td><td>Machine-friendly instant</td></tr>
+<tr><td>KST</td><td>1970-01-01 09:00:00 Asia/Seoul</td><td>UTC plus 9 hours</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>Convert Unix time to ISO, UTC, and KST</h2>
+          <ol class="steps"><li>Open the URL · Base64 · Time tab and paste a Unix value, or click Now</li>
+<li>Leave the unit on Auto, or force seconds or milliseconds if the source is known</li>
+<li>Read ISO-8601, UTC, and KST together. Paste an ISO string to convert back to Unix</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>How does Auto detect seconds versus milliseconds</summary>
+              <p>Values with absolute size 1e12 or greater are treated as milliseconds. Smaller values are treated as seconds</p>
+            </details>
+<details>
+              <summary>Does KST use Asia/Seoul</summary>
+              <p>Yes. The converter formats the instant in Asia/Seoul and UTC with the same clock time rules</p>
+            </details>
+<details>
+              <summary>Is the conversion uploaded</summary>
+              <p>No. Date math runs in the browser only</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../utf8-base64-url-encode-guide/">UTF-8 Base64 and URL Encoding</a></li>
+<li><a href="../local-text-json-diff-guide/">Local Text and JSON Diff Checker</a></li>
+<li><a href="../json-to-csv-markdown-guide/">JSON to CSV and Markdown Table Converter</a></li>
+            <li><a href="../?lang=en">Back to DevClean Local home</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad packs</p>
+          <h2>DevClean paid and free Gumroad packs</h2>
+          <p class="cta-lead">Open the regex and JSON ops toolkit or the free cheat sheet for this language</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=en" rel="noopener noreferrer">Paid toolkit</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=en" rel="noopener noreferrer">Free cheat sheet</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=en" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

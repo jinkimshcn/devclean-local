@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>UTF-8 Base64 URL 인코딩 가이드 · DevClean Local</title>
+    <meta name="description" content="한글과 유니코드가 깨지지 않게 URL 구성요소와 Base64를 UTF-8로 인코딩·디코딩합니다. 쿼리 파라미터도 브라우저에서 로컬로 확인합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide-kr/" />
+    <meta property="og:title" content="UTF-8 Base64 URL 인코딩 가이드" />
+    <meta property="og:description" content="한글과 유니코드가 깨지지 않게 URL 구성요소와 Base64를 UTF-8로 인코딩·디코딩합니다. 쿼리 파라미터도 브라우저에서 로컬로 확인합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UTF-8 Base64 URL 인코딩 가이드" />
+    <meta name="twitter:description" content="한글과 유니코드가 깨지지 않게 URL 구성요소와 Base64를 UTF-8로 인코딩·디코딩합니다. 쿼리 파라미터도 브라우저에서 로컬로 확인합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide-kr/","mainEntity":[{"@type":"Question","name":"한글 Base64가 실패하는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"기본 btoa는 Latin-1만 받습니다. UTF-8 인코딩이 한글을 Base64가 담을 수 있는 바이트로 바꿉니다"}},{"@type":"Question","name":"디코딩도 로컬에서 하나요","acceptedAnswer":{"@type":"Answer","text":"합니다. 인코딩과 디코딩은 브라우저 API만 쓰며 문자열을 업로드하지 않습니다"}},{"@type":"Question","name":"쿼리 파라미터를 수정할 수 있나요","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 쿼리 분해가 편집 가능한 표를 만들고, URL 다시 만들기가 인코딩된 쿼리를 다시 씁니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"브라우저를 벗어나지 않고 한글 인코딩하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/utf8-base64-url-encode-guide-kr/","description":"한글과 유니코드가 깨지지 않게 URL 구성요소와 Base64를 UTF-8로 인코딩·디코딩합니다. 쿼리 파라미터도 브라우저에서 로컬로 확인합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"URL · Base64 · 시간 탭에 한글 또는 혼합 유니코드 문자열을 붙여 넣습니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"Base64 인코딩 또는 URL 인코딩을 실행합니다. 토큰이면 URL-safe Base64를 켭니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"결과를 디코딩해 원래 한글이 돌아오는지 확인합니다. 전체 URL은 쿼리 분해로 행을 수정합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../utf8-base64-url-encode-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>UTF-8 Base64와 URL 인코딩</h1>
+        <p class="landing-lead">btoa는 Latin-1 바이트를 기대해서 한글에서 실패합니다. 먼저 UTF-8로 바꾼 뒤 Base64 또는 URL 인코딩을 이 기기에서 처리하세요</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=codec&lang=ko">URL · Base64 · 시간 도구 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>한글이 Base64나 URL에서 깨지는 이유</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>UTF-16 또는 Latin-1 문자열에 Base64를 적용한 경우</h3>
+              <p>브라우저 btoa는 한글이 있으면 예외를 내거나 글자가 깨집니다. 먼저 UTF-8 바이트로 바꿔야 합니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>쿼리 값을 인코딩하지 않고 붙인 경우</h3>
+              <p>공백, &amp;, 한글은 퍼센트 인코딩해야 다음 파서가 URL을 잘못 나누지 않습니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>URL-safe Base64에 패딩이나 더하기 기호가 남은 경우</h3>
+              <p>URL 토큰은 + 와 / 대신 - 와 _ 를 쓰고 패딩을 빼는 경우가 많습니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>인코딩 선택</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>작업</th><th>안전한 방법</th><th>위험한 지름길</th></tr></thead>
+              <tbody>
+                <tr><td>한글 Base64</td><td>UTF-8 바이트 후 Base64</td><td>원문 그대로 btoa</td></tr>
+<tr><td>쿼리 값</td><td>encodeURIComponent</td><td>공백과 한글을 그대로 둠</td></tr>
+<tr><td>URL-safe 토큰</td><td>패딩 없는 Base64url</td><td>경로에 표준 Base64 사용</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>브라우저를 벗어나지 않고 한글 인코딩하기</h2>
+          <ol class="steps"><li>URL · Base64 · 시간 탭에 한글 또는 혼합 유니코드 문자열을 붙여 넣습니다</li>
+<li>Base64 인코딩 또는 URL 인코딩을 실행합니다. 토큰이면 URL-safe Base64를 켭니다</li>
+<li>결과를 디코딩해 원래 한글이 돌아오는지 확인합니다. 전체 URL은 쿼리 분해로 행을 수정합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>한글 Base64가 실패하는 이유는 무엇인가요</summary>
+              <p>기본 btoa는 Latin-1만 받습니다. UTF-8 인코딩이 한글을 Base64가 담을 수 있는 바이트로 바꿉니다</p>
+            </details>
+<details>
+              <summary>디코딩도 로컬에서 하나요</summary>
+              <p>합니다. 인코딩과 디코딩은 브라우저 API만 쓰며 문자열을 업로드하지 않습니다</p>
+            </details>
+<details>
+              <summary>쿼리 파라미터를 수정할 수 있나요</summary>
+              <p>가능합니다. 쿼리 분해가 편집 가능한 표를 만들고, URL 다시 만들기가 인코딩된 쿼리를 다시 씁니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../unix-timestamp-kst-utc-guide-kr/">Unix 타임스탬프를 ISO-8601, KST, UTC로 변환</a></li>
+<li><a href="../regex-tester-patterns-guide-kr/">정규식 치트시트와 실무 패턴</a></li>
+<li><a href="../json-to-csv-markdown-guide-kr/">JSON CSV Markdown 표 변환</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

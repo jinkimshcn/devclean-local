@@ -1,0 +1,18 @@
+{
+  "name": "devclean-local",
+  "private": true,
+  "version": "1.0.0",
+  "description": "DevClean Local — 100% browser-local bilingual JSON, regex, text, codec, and diff utilities",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/generate-guides.mjs && vite --host 127.0.0.1 --port 4174",
+    "build": "node scripts/generate-guides.mjs && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4174",
+    "test": "node scripts/generate-guides.mjs && node --test tests/*.test.js",
+    "test:browser": "node scripts/browser-check.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^8.4.5"
+  }
+}

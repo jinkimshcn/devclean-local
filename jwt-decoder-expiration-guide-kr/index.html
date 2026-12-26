@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>JWT 토큰 디코더와 만료 확인 가이드 · DevClean Local</title>
+    <meta name="description" content="브라우저에서 JWT 헤더와 페이로드를 디코드하고 exp iat nbf를 KST와 UTC로 바꾼 뒤 유효 또는 만료 배지를 확인합니다. 토큰은 어디로도 전송되지 않습니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#07080a" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide-kr/" />
+    <meta property="og:title" content="JWT 토큰 디코더와 만료 확인 가이드" />
+    <meta property="og:description" content="브라우저에서 JWT 헤더와 페이로드를 디코드하고 exp iat nbf를 KST와 UTC로 바꾼 뒤 유효 또는 만료 배지를 확인합니다. 토큰은 어디로도 전송되지 않습니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/devclean-local/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="JWT 토큰 디코더와 만료 확인 가이드" />
+    <meta name="twitter:description" content="브라우저에서 JWT 헤더와 페이로드를 디코드하고 exp iat nbf를 KST와 UTC로 바꾼 뒤 유효 또는 만료 배지를 확인합니다. 토큰은 어디로도 전송되지 않습니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide-kr/","mainEntity":[{"@type":"Question","name":"디코더가 토큰을 업로드하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 헤더와 페이로드 디코드는 브라우저에서만 실행되며 토큰은 어디로도 전송되지 않습니다"}},{"@type":"Question","name":"DevClean Local이 서명을 검증하나요","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 페이지는 100% Local — Signature Not Verified & Token Never Sent Anywhere 라고 밝힙니다"}},{"@type":"Question","name":"한글 클레임도 유지되나요","acceptedAnswer":{"@type":"Answer","text":"유지됩니다. 페이로드 바이트를 UTF-8로 디코드하므로 한글 이름과 도시가 그대로 남습니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"JWT를 디코드하고 만료를 로컬에서 확인하기","inLanguage":"ko","url":"https://jinkimshcn.github.io/devclean-local/jwt-decoder-expiration-guide-kr/","description":"브라우저에서 JWT 헤더와 페이로드를 디코드하고 exp iat nbf를 KST와 UTC로 바꾼 뒤 유효 또는 만료 배지를 확인합니다. 토큰은 어디로도 전송되지 않습니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"JWT 탭을 열고 Bearer 접두어가 있거나 없는 토큰을 붙여 넣습니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"헤더, 페이로드, exp iat nbf 행을 UTC와 KST로 읽습니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"실시간 유효 또는 만료 배지를 확인합니다. 결과는 서명 검증이 아니라 점검용입니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../?lang=ko">DevClean Local</a>
+          <div class="sys-line">SYS:LOCAL  UPLINK:NONE  MODE:CLIENT</div>
+        </div>
+        <div class="privacy">100% 브라우저 로컬 처리 · 입력값이 서버로 전송되지 않습니다</div>
+        <div class="top-actions">
+          <a class="lang-btn" href="../jwt-decoder-expiration-guide/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">실무 가이드</p>
+        <h1>JWT 토큰 디코더와 만료 확인</h1>
+        <p class="landing-lead">지원 티켓에는 Bearer 토큰이 붙고 아직 유효한지 묻는 경우가 많습니다. 헤더와 페이로드를 로컬에서 디코드하고 시간 클레임을 변환하며, 서명은 의도적으로 검증하지 않습니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../?tab=jwt&lang=ko">JWT 디코더 열기</a>
+          <a class="btn" href="../?lang=ko">DevClean Local 홈</a>
+        </p>
+        <section>
+          <h2>JWT 점검이 틀어지는 지점</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>온라인 디코더에 토큰을 붙여 넣은 경우</h3>
+              <p>JWT에는 사용자 ID, 역할, 한글 이름이 들어갈 수 있습니다. 토큰이 업로드되지 않도록 이 기기에서 디코드하세요</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>exp를 밀리초로 읽은 경우</h3>
+              <p>JWT NumericDate는 Unix 초입니다. 10자리 exp는 초이며, 검사기는 UTC와 Asia/Seoul을 함께 보여 줍니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>디코드한 페이로드를 검증된 것으로 본 경우</h3>
+              <p>누구나 Base64URL로 토큰을 풀 수 있습니다. 이 도구는 서명을 검증하지 않는다고 밝힙니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>시간 클레임</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>클레임</th><th>의미</th><th>읽는 법</th></tr></thead>
+              <tbody>
+                <tr><td>exp</td><td>만료 시각</td><td>현재가 exp 이상이면 만료</td></tr>
+<tr><td>iat</td><td>발급 시각</td><td>UTC와 KST로 표시</td></tr>
+<tr><td>nbf</td><td>이 시각 이전 무효</td><td>해당 순간까지 대기</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>JWT를 디코드하고 만료를 로컬에서 확인하기</h2>
+          <ol class="steps"><li>JWT 탭을 열고 Bearer 접두어가 있거나 없는 토큰을 붙여 넣습니다</li>
+<li>헤더, 페이로드, exp iat nbf 행을 UTC와 KST로 읽습니다</li>
+<li>실시간 유효 또는 만료 배지를 확인합니다. 결과는 서명 검증이 아니라 점검용입니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>디코더가 토큰을 업로드하나요</summary>
+              <p>아닙니다. 헤더와 페이로드 디코드는 브라우저에서만 실행되며 토큰은 어디로도 전송되지 않습니다</p>
+            </details>
+<details>
+              <summary>DevClean Local이 서명을 검증하나요</summary>
+              <p>아닙니다. 페이지는 100% Local — Signature Not Verified &amp; Token Never Sent Anywhere 라고 밝힙니다</p>
+            </details>
+<details>
+              <summary>한글 클레임도 유지되나요</summary>
+              <p>유지됩니다. 페이로드 바이트를 UTF-8로 디코드하므로 한글 이름과 도시가 그대로 남습니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../utf8-base64-url-encode-guide-kr/">UTF-8 Base64와 URL 인코딩</a></li>
+<li><a href="../unix-timestamp-kst-utc-guide-kr/">Unix 타임스탬프를 ISO-8601, KST, UTC로 변환</a></li>
+<li><a href="../cron-expression-builder-guide-kr/">Cron 식 문법과 일정 생성</a></li>
+            <li><a href="../?lang=ko">DevClean Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <aside class="gumroad-cta">
+          <p class="cta-kicker">Gumroad 팩</p>
+          <h2>DevClean 유료·무료 Gumroad 팩</h2>
+          <p class="cta-lead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=kr" rel="noopener noreferrer">유료 툴킷</a>
+            <a class="btn" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=kr" rel="noopener noreferrer">무료 치트시트</a>
+          </div>
+        </aside>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">
+        <div>DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
+        <div class="footer-links">
+          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
