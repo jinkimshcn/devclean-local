@@ -28,9 +28,13 @@ test('each guide page exists with canonical, Open Graph, FAQ, HowTo, and tool de
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/pdf-local\//);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/qr-local\//);
+    assert.match(html, /https:\/\/jinkimshcn\.github\.io\/kbeauty-local\//);
+    assert.match(html, /http-equiv="Content-Security-Policy"/);
+    assert.match(html, /connect-src 'none'/);
+    assert.match(html, /id="guide-main" tabindex="-1"/);
     const utmLang = guide.lang === 'en' ? 'en' : 'kr';
-    assert.match(html, new RegExp(`utm_source=devclean_local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_paid&amp;utm_content=${utmLang}`));
-    assert.match(html, new RegExp(`utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=${utmLang}`));
+    assert.match(html, new RegExp(`utm_source=devclean-local&amp;utm_medium=guide_cta&amp;utm_campaign=guide_free&amp;utm_content=${utmLang}`));
+    assert.match(html, new RegExp(`utm_source=devclean-local&amp;utm_medium=footer_cta&amp;utm_campaign=pack_free&amp;utm_content=${utmLang}`));
     if (guide.lang === 'en') {
       assert.match(html, /devclean-regex-json-ops-toolkit/);
       assert.match(html, /devclean-regex-json-cheatsheet-free/);

@@ -4,7 +4,7 @@ Bilingual Korean/English developer and office utility that runs entirely in the 
 
 Live site: [https://jinkimshcn.github.io/devclean-local/](https://jinkimshcn.github.io/devclean-local/)
 
-Sister tools: [SheetFix Local](https://jinkimshcn.github.io/sheetfix-local/), [ImgClean Local](https://jinkimshcn.github.io/imgclean-local/), [PDF Local](https://jinkimshcn.github.io/pdf-local/), [QRLocal](https://jinkimshcn.github.io/qr-local/)
+Sister tools: [SheetFix Local](https://jinkimshcn.github.io/sheetfix-local/), [ImgClean Local](https://jinkimshcn.github.io/imgclean-local/), [PDF Local](https://jinkimshcn.github.io/pdf-local/), [QRLocal](https://jinkimshcn.github.io/qr-local/), [K-Beauty Local](https://jinkimshcn.github.io/kbeauty-local/)
 
 Gumroad packs: [EN toolkit](https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit), [EN free cheat sheet](https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free), [KR toolkit](https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit), [KR free cheat sheet](https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free)
 

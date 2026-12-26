@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GUIDES, SITE, getGuide } from '../src/guides-data.js';
-import { SISTER_TOOLS, gumroadLinks } from '../src/links.js';
+import { STRINGS } from '../src/i18n.js';
+import { SISTER_TOOLS, gumroadLinks, sisterHref } from '../src/links.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -76,9 +77,9 @@ function renderGuide(guide) {
     .map((item) => `<li><a href="../${item.slug}/">${escapeHtml(item.h1)}</a></li>`)
     .join('\n');
   const packs = gumroadLinks(guide.lang, 'guide_cta', 'guide');
-  const footerPacks = gumroadLinks(guide.lang, 'footer', 'pack');
+  const footerPacks = gumroadLinks(guide.lang, 'footer_cta', 'pack');
   const sisterLinks = SISTER_TOOLS
-    .map((tool) => `<a href="${tool.href}" rel="noopener noreferrer">${escapeHtml(tool.label)}</a>`)
+    .map((tool) => `<a href="${escapeHtml(sisterHref(tool, 'guide_footer'))}" rel="noopener noreferrer">${escapeHtml(tool.label)}</a>`)
     .join('\n          ');
 
   const html = `<!DOCTYPE html>
@@ -89,6 +90,8 @@ function renderGuide(guide) {
     <title>${escapeHtml(guide.title)} · DevClean Local</title>
     <meta name="description" content="${escapeHtml(guide.description)}" />
     <meta name="robots" content="index,follow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self';" />
     <meta name="theme-color" content="#07080a" />
     <link rel="canonical" href="${canonical}" />
     <link rel="alternate" hreflang="${guide.lang}" href="${canonical}" />
@@ -122,7 +125,7 @@ function renderGuide(guide) {
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">${isKo ? '실무 가이드' : 'Field guide'}</p>
         <h1>${escapeHtml(guide.h1)}</h1>
@@ -164,12 +167,12 @@ function renderGuide(guide) {
           </ul>
         </section>
         <aside class="gumroad-cta">
-          <p class="cta-kicker">${isKo ? 'Gumroad 팩' : 'Gumroad packs'}</p>
-          <h2>${isKo ? 'DevClean 유료·무료 Gumroad 팩' : 'DevClean paid and free Gumroad packs'}</h2>
-          <p class="cta-lead">${isKo ? '정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다' : 'Open the regex and JSON ops toolkit or the free cheat sheet for this language'}</p>
+          <p class="cta-kicker">${isKo ? '무료 $0 스타터' : 'Free $0 starter'}</p>
+          <h2>${isKo ? '무료 정규식·JSON 치트시트' : 'Free regex and JSON cheat sheet'}</h2>
+          <p class="cta-lead">${isKo ? '먼저 $0 무료 치트시트를 받고, 필요할 때만 유료 툴킷을 이어서 보세요' : 'Start with the $0 cheat sheet, then open the paid toolkit only if you need batch scripts'}</p>
           <div class="cta-actions">
-            <a class="btn btn-primary" href="${escapeHtml(packs.paid)}" rel="noopener noreferrer">${isKo ? '유료 툴킷' : 'Paid toolkit'}</a>
-            <a class="btn" href="${escapeHtml(packs.free)}" rel="noopener noreferrer">${isKo ? '무료 치트시트' : 'Free cheat sheet'}</a>
+            <a class="btn btn-primary" href="${escapeHtml(packs.free)}" rel="noopener noreferrer">${isKo ? '무료 치트시트 받기 ($0)' : 'Get the free cheat sheet ($0)'}</a>
+            <a class="btn" href="${escapeHtml(packs.paid)}" rel="noopener noreferrer">${isKo ? '유료 툴킷' : 'Paid toolkit'}</a>
           </div>
         </aside>
       </article>
@@ -179,7 +182,7 @@ function renderGuide(guide) {
         <div>${isKo ? 'DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다' : 'DevClean Local sits alongside the other browser-only local tools. No uploads, accounts, or external APIs'}</div>
         <div class="footer-links">
           ${sisterLinks}
-          <a href="${escapeHtml(footerPacks.paid)}" rel="noopener noreferrer">DevClean Gumroad Toolkits</a>
+          <a href="${escapeHtml(footerPacks.free)}" rel="noopener noreferrer">${isKo ? '무료 치트시트 받기 ($0)' : 'Get the free cheat sheet ($0)'}</a>
         </div>
       </div>
     </footer>
@@ -216,8 +219,42 @@ ${body}
   );
 }
 
+function flattenStrings(dict) {
+  return Object.fromEntries(Object.entries(dict).filter(([, value]) => typeof value === 'string'));
+}
+
+function renderBootI18n() {
+  const payload = {
+    ko: flattenStrings(STRINGS.ko),
+    en: flattenStrings(STRINGS.en)
+  };
+  writeFileSync(
+    join(root, 'public', 'boot-i18n.js'),
+    `window.DEVCLEAN_I18N=${JSON.stringify(payload)};
+(function () {
+  var lang = document.documentElement.getAttribute('data-boot-lang') || document.documentElement.lang || 'ko';
+  if (lang !== 'en' && lang !== 'ko') lang = 'ko';
+  var dict = window.DEVCLEAN_I18N[lang] || window.DEVCLEAN_I18N.ko;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    var key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+    var key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) el.setAttribute('placeholder', dict[key]);
+  });
+  var langBtn = document.getElementById('lang-btn');
+  if (langBtn && dict.langSwitchAria) langBtn.setAttribute('aria-label', dict.langSwitchAria);
+  var jwtNoticeKo = document.querySelector('.jwt-notice-ko');
+  if (jwtNoticeKo) jwtNoticeKo.hidden = lang !== 'ko';
+})();
+`
+  );
+}
+
 for (const guide of GUIDES) renderGuide(guide);
 renderSitemap();
+renderBootI18n();
 writeFileSync(
   join(root, 'public', 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`
