@@ -80,7 +80,8 @@ for (const expected of [
   'https://jinkimshcn.github.io/sheetfix-local/',
   'https://jinkimshcn.github.io/imgclean-local/',
   'https://jinkimshcn.github.io/pdf-local/',
-  'https://jinkimshcn.github.io/qr-local/'
+  'https://jinkimshcn.github.io/qr-local/',
+  'https://jinkimshcn.github.io/kbeauty-local/'
 ]) {
   if (!footerHrefs.some((href) => href.startsWith(expected.replace(/\/$/, '')))) {
     errors.push(`Missing footer link ${expected}`);
@@ -88,10 +89,10 @@ for (const expected of [
 }
 const krPaid = await page.locator('#cta-paid').getAttribute('href');
 const krFree = await page.locator('#cta-free').getAttribute('href');
-if (!krPaid?.includes('devclean-kr-regex-json-automation-toolkit') || !krPaid.includes('utm_medium=footer') || !krPaid.includes('utm_content=kr')) {
+if (!krPaid?.includes('devclean-kr-regex-json-automation-toolkit') || !krPaid.includes('utm_medium=footer_cta') || !krPaid.includes('utm_content=kr') || !krPaid.includes('utm_source=devclean-local')) {
   errors.push(`KR paid CTA mismatch: ${krPaid}`);
 }
-if (!krFree?.includes('devclean-kr-regex-json-cheatsheet-free') || !krFree.includes('utm_campaign=pack_free')) {
+if (!krFree?.includes('devclean-kr-regex-json-cheatsheet-free') || !krFree.includes('utm_campaign=pack_free') || !krFree.includes('utm_medium=footer_cta')) {
   errors.push(`KR free CTA mismatch: ${krFree}`);
 }
 
@@ -108,7 +109,7 @@ if (!(await page.locator('[data-result-cta="text"]').isVisible())) {
   errors.push('Text result CTA missing after cleanup');
 }
 const textPrimary = await page.locator('[data-result-cta="text"] .result-cta-primary').getAttribute('href');
-if (!textPrimary?.includes('devclean-kr-regex-json-automation-toolkit') || !textPrimary.includes('utm_campaign=text_paid')) {
+if (!textPrimary?.includes('devclean-kr-regex-json-cheatsheet-free') || !textPrimary.includes('utm_campaign=text_free') || !textPrimary.includes('utm_source=devclean-local')) {
   errors.push(`Text result CTA mismatch: ${textPrimary}`);
 }
 await page.click('[data-tab="codec"]');
@@ -124,10 +125,10 @@ await page.click('#lang-btn');
 await page.waitForFunction(() => document.documentElement.lang === 'en');
 const enPaid = await page.locator('#cta-paid').getAttribute('href');
 const enFree = await page.locator('#cta-free').getAttribute('href');
-if (!enPaid?.includes('devclean-regex-json-ops-toolkit') || !enPaid.includes('utm_medium=footer') || !enPaid.includes('utm_content=en')) {
+if (!enPaid?.includes('devclean-regex-json-ops-toolkit') || !enPaid.includes('utm_medium=footer_cta') || !enPaid.includes('utm_content=en') || !enPaid.includes('utm_source=devclean-local')) {
   errors.push(`EN paid CTA mismatch: ${enPaid}`);
 }
-if (!enFree?.includes('devclean-regex-json-cheatsheet-free') || !enFree.includes('utm_campaign=pack_free')) {
+if (!enFree?.includes('devclean-regex-json-cheatsheet-free') || !enFree.includes('utm_campaign=pack_free') || !enFree.includes('utm_medium=footer_cta')) {
   errors.push(`EN free CTA mismatch: ${enFree}`);
 }
 await page.click('[data-tab="cron"]');
@@ -135,9 +136,15 @@ if (!(await page.locator('[data-result-cta="cron"]').isVisible())) {
   errors.push('Cron result CTA missing after next-run listing');
 }
 const cronPrimary = await page.locator('[data-result-cta="cron"] .result-cta-primary').getAttribute('href');
-if (!cronPrimary?.includes('devclean-regex-json-ops-toolkit') || !cronPrimary.includes('utm_campaign=cron_paid') || !cronPrimary.includes('utm_content=en')) {
+if (!cronPrimary?.includes('devclean-regex-json-cheatsheet-free') || !cronPrimary.includes('utm_campaign=cron_free') || !cronPrimary.includes('utm_content=en')) {
   errors.push(`Cron result CTA mismatch: ${cronPrimary}`);
 }
+const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+if (!csp?.includes("connect-src 'none'")) {
+  errors.push(`CSP missing connect-src none: ${csp}`);
+}
+const skipTab = await page.locator('#tool').getAttribute('tabindex');
+if (skipTab !== '-1') errors.push(`Skip target tabindex mismatch: ${skipTab}`);
 const verification = await page.locator('meta[name="google-site-verification"]').getAttribute('content');
 if (verification !== 'mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU') {
   errors.push(`Search Console verification mismatch: ${verification}`);

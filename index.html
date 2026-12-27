@@ -8,6 +8,8 @@
     <meta name="keywords" content="JSON, CSV, Markdown, regex, Base64, URL encode, Unix timestamp, KST, diff, JWT, cron, 정규식, 텍스트 정리, JSON 변환" />
     <meta name="robots" content="index,follow" />
     <meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self';" />
     <meta name="theme-color" content="#07080a" />
     <link rel="canonical" href="https://jinkimshcn.github.io/devclean-local/" />
     <meta property="og:type" content="website" />
@@ -25,6 +27,18 @@
     <meta name="twitter:description" content="100% client-side bilingual EN/KR utility console. No uploads, no accounts, no server calls" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <script src="./boot.js"></script>
+    <style>
+      .panel{display:none}
+      #panel-json{display:block}
+      html[data-boot-tab="regex"] #panel-json,html[data-boot-tab="text"] #panel-json,html[data-boot-tab="codec"] #panel-json,html[data-boot-tab="diff"] #panel-json,html[data-boot-tab="jwt"] #panel-json,html[data-boot-tab="cron"] #panel-json{display:none}
+      html[data-boot-tab="regex"] #panel-regex,html[data-boot-tab="text"] #panel-text,html[data-boot-tab="codec"] #panel-codec,html[data-boot-tab="diff"] #panel-diff,html[data-boot-tab="jwt"] #panel-jwt,html[data-boot-tab="cron"] #panel-cron{display:block}
+      #tool{min-height:540px}
+      .hero{min-height:132px}
+      .hero p{min-height:48px}
+      .lang-btn{min-width:76px}
+      @media (max-width:860px){#tool{min-height:920px}.tabs{min-height:152px}}
+    </style>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -54,6 +68,8 @@
   </head>
   <body>
     <a class="skip" href="#tool" data-i18n="skip">도구로 건너뛰기</a>
+    <div id="live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="live-alert" class="sr-only" role="alert" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -74,20 +90,20 @@
       </section>
 
       <nav class="tabs" id="tabs" aria-label="Tools">
-        <button type="button" class="tab" data-tab="json" data-i18n="tabJson">01 JSON ↔ CSV</button>
-        <button type="button" class="tab" data-tab="regex" data-i18n="tabRegex">02 정규식</button>
-        <button type="button" class="tab" data-tab="text" data-i18n="tabText">03 텍스트 정리</button>
-        <button type="button" class="tab" data-tab="codec" data-i18n="tabCodec">04 URL · Base64 · 시간</button>
-        <button type="button" class="tab" data-tab="diff" data-i18n="tabDiff">05 Diff</button>
-        <button type="button" class="tab" data-tab="jwt" data-i18n="tabJwt">06 JWT</button>
-        <button type="button" class="tab" data-tab="cron" data-i18n="tabCron">07 Cron</button>
+        <button type="button" class="tab" data-tab="json" aria-selected="true" data-i18n="tabJson">01 JSON ↔ CSV</button>
+        <button type="button" class="tab" data-tab="regex" aria-selected="false" data-i18n="tabRegex">02 정규식</button>
+        <button type="button" class="tab" data-tab="text" aria-selected="false" data-i18n="tabText">03 텍스트 정리</button>
+        <button type="button" class="tab" data-tab="codec" aria-selected="false" data-i18n="tabCodec">04 URL · Base64 · 시간</button>
+        <button type="button" class="tab" data-tab="diff" aria-selected="false" data-i18n="tabDiff">05 Diff</button>
+        <button type="button" class="tab" data-tab="jwt" aria-selected="false" data-i18n="tabJwt">06 JWT</button>
+        <button type="button" class="tab" data-tab="cron" aria-selected="false" data-i18n="tabCron">07 Cron</button>
       </nav>
 
-      <section id="tool">
-        <article class="panel" id="panel-json" data-panel="json">
+      <section id="tool" class="workspace" tabindex="-1">
+        <article class="panel active" id="panel-json" data-panel="json">
           <p class="lead" data-i18n="jsonLead">JSON을 검증·정렬하고 배열을 CSV 또는 Markdown 표로 바꿉니다. CSV는 JSON으로 되돌립니다</p>
           <div class="row">
-            <label class="field">
+            <label class="field" for="json-delim">
               <span data-i18n="delimiter">구분자</span>
               <select id="json-delim">
                 <option value="," data-i18n="comma">쉼표</option>
@@ -95,7 +111,7 @@
                 <option value=";" data-i18n="semicolon">세미콜론</option>
               </select>
             </label>
-            <label class="row">
+            <label class="row" for="json-header">
               <input type="checkbox" id="json-header" checked />
               <span data-i18n="headerToggle">첫 행을 헤더로 사용</span>
             </label>
@@ -111,11 +127,11 @@
             <button type="button" class="btn" id="json-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="json-input">
               <span data-i18n="input">입력</span>
               <textarea id="json-input" data-i18n-placeholder="placeholderJson" spellcheck="false"></textarea>
             </label>
-            <label class="field">
+            <label class="field" for="json-output">
               <span data-i18n="output">출력</span>
               <textarea id="json-output" readonly spellcheck="false"></textarea>
             </label>
@@ -128,17 +144,25 @@
           <aside class="result-cta hidden" data-result-cta="json">
             <p class="result-cta-copy" data-i18n="resultCtaJson">변환 결과를 받았습니다. JSON·CSV를 자주 다룬다면 무료 정규식·JSON 치트시트(PDF)를 옆에 두고 쓰세요.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=json_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=json_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=json_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=json_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
 
         <article class="panel" id="panel-regex" data-panel="regex">
           <p class="lead" data-i18n="regexLead">패턴을 바로 시험하고 캡처 그룹과 추출 목록을 확인합니다</p>
-          <div class="preset-row" id="regex-presets"></div>
+          <div class="preset-row" id="regex-presets">
+            <span class="stat-label" data-i18n="presets">실무 프리셋</span>
+            <button type="button" class="preset-btn" data-preset="email" data-i18n="presetEmail">이메일</button>
+            <button type="button" class="preset-btn" data-preset="url" data-i18n="presetUrl">URL</button>
+            <button type="button" class="preset-btn" data-preset="kr-phone" data-i18n="presetPhone">한국 전화번호</button>
+            <button type="button" class="preset-btn" data-preset="iso-date" data-i18n="presetDate">ISO 날짜</button>
+            <button type="button" class="preset-btn" data-preset="money" data-i18n="presetMoney">KRW / USD</button>
+            <button type="button" class="preset-btn" data-preset="csv-quotes" data-i18n="presetCsv">CSV 따옴표</button>
+          </div>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="regex-pattern">
               <span data-i18n="pattern">패턴</span>
               <input type="text" id="regex-pattern" spellcheck="false" />
             </label>
@@ -152,7 +176,7 @@
               </div>
             </div>
           </div>
-          <label class="field">
+          <label class="field" for="regex-input">
             <span data-i18n="haystack">대상 텍스트</span>
             <textarea id="regex-input" data-i18n-placeholder="placeholderRegex" spellcheck="false"></textarea>
           </label>
@@ -179,7 +203,7 @@
               <tbody></tbody>
             </table>
           </div>
-          <label class="field">
+          <label class="field" for="regex-output">
             <span data-i18n="output">출력</span>
             <textarea id="regex-output" readonly spellcheck="false"></textarea>
           </label>
@@ -190,8 +214,8 @@
           <aside class="result-cta hidden" data-result-cta="regex">
             <p class="result-cta-copy" data-i18n="resultCtaRegex">추출이 끝났습니다. 검증된 패턴을 다시 쓰고 싶다면 무료 치트시트에서 자주 쓰는 정규식을 확인하세요.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=regex_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=regex_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=regex_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=regex_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
@@ -214,11 +238,11 @@
             <button type="button" class="btn" id="text-len" data-i18n="sortLength">길이</button>
           </div>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="text-prefix">
               <span data-i18n="prefix">접두</span>
               <input type="text" id="text-prefix" />
             </label>
-            <label class="field">
+            <label class="field" for="text-suffix">
               <span data-i18n="suffix">접미</span>
               <input type="text" id="text-suffix" />
             </label>
@@ -238,11 +262,11 @@
             <button type="button" class="btn" id="text-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="text-input">
               <span data-i18n="input">입력</span>
               <textarea id="text-input" data-i18n-placeholder="placeholderText" spellcheck="false"></textarea>
             </label>
-            <label class="field">
+            <label class="field" for="text-output">
               <span data-i18n="output">출력</span>
               <textarea id="text-output" spellcheck="false"></textarea>
             </label>
@@ -253,21 +277,21 @@
             <button type="button" class="btn" id="text-use-output" data-i18n="useAsInput">입력으로 사용</button>
           </div>
           <aside class="result-cta hidden" data-result-cta="text">
-            <p class="result-cta-copy" data-i18n="resultCtaText">목록 정리가 끝났습니다. 같은 정리를 반복한다면 툴킷($11.90)의 CLI 스크립트로 한 번에 처리할 수 있습니다.</p>
+            <p class="result-cta-copy" data-i18n="resultCtaText">목록 정리가 끝났습니다. 같은 정리를 반복한다면 무료 치트시트의 패턴부터 옆에 두고 쓰세요.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=text_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=text_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=text_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=text_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
 
         <article class="panel" id="panel-codec" data-panel="codec">
           <p class="lead" data-i18n="codecLead">URL 구성요소, UTF-8 Base64, Unix 시간과 KST·UTC를 변환합니다</p>
-          <label class="field">
+          <label class="field" for="codec-input">
             <span data-i18n="input">입력</span>
             <textarea id="codec-input" data-i18n-placeholder="placeholderCodec" spellcheck="false"></textarea>
           </label>
-          <label class="row">
+          <label class="row" for="codec-urlsafe">
             <input type="checkbox" id="codec-urlsafe" />
             <span data-i18n="urlSafe">URL-safe Base64</span>
           </label>
@@ -280,7 +304,7 @@
             <button type="button" class="btn" id="codec-sample" data-i18n="loadSample">샘플</button>
             <button type="button" class="btn" id="codec-clear" data-i18n="clear">비우기</button>
           </div>
-          <label class="field">
+          <label class="field" for="codec-output">
             <span data-i18n="output">출력</span>
             <textarea id="codec-output" spellcheck="false"></textarea>
           </label>
@@ -304,17 +328,17 @@
             <button type="button" class="btn" id="codec-download" data-i18n="download">받기</button>
           </div>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="codec-unix">
               <span data-i18n="unixInput">Unix 시간</span>
               <input type="text" id="codec-unix" />
             </label>
-            <label class="field">
+            <label class="field" for="codec-iso">
               <span data-i18n="isoInput">ISO / 날짜 문자열</span>
               <input type="text" id="codec-iso" />
             </label>
           </div>
           <div class="toolbar">
-            <label class="field">
+            <label class="field" for="codec-unit">
               <span data-i18n="unitAuto">자동</span>
               <select id="codec-unit">
                 <option value="auto" data-i18n="unitAuto">자동</option>
@@ -335,8 +359,8 @@
           <aside class="result-cta hidden" data-result-cta="codec">
             <p class="result-cta-copy" data-i18n="resultCtaEncode">변환 결과를 복사했습니다. 개발·운영 작업에서 자주 쓰는 패턴은 무료 DevClean 치트시트에 모아 두었습니다.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=encode_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=encode_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=encode_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=encode_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
@@ -347,7 +371,7 @@
             <button type="button" class="btn btn-primary" id="diff-side" data-i18n="viewSide">나란히</button>
             <button type="button" class="btn" id="diff-inline" data-i18n="viewInline">인라인</button>
             <button type="button" class="btn" id="diff-run" data-i18n="compare">비교</button>
-            <label class="row">
+            <label class="row" for="diff-pretty">
               <input type="checkbox" id="diff-pretty" />
               <span data-i18n="prettyJsonDiff">JSON이면 정렬 후 비교</span>
             </label>
@@ -355,11 +379,11 @@
             <button type="button" class="btn" id="diff-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="diff-left">
               <span data-i18n="left">왼쪽</span>
               <textarea id="diff-left" data-i18n-placeholder="placeholderDiff" spellcheck="false"></textarea>
             </label>
-            <label class="field">
+            <label class="field" for="diff-right">
               <span data-i18n="right">오른쪽</span>
               <textarea id="diff-right" spellcheck="false"></textarea>
             </label>
@@ -374,8 +398,8 @@
           <aside class="result-cta hidden" data-result-cta="diff">
             <p class="result-cta-copy" data-i18n="resultCtaDiff">비교가 끝났습니다. 텍스트·데이터 정리 작업을 자주 한다면 무료 치트시트를 받아 두세요.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=diff_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=diff_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=diff_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=diff_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
@@ -384,7 +408,7 @@
           <p class="lead" data-i18n="jwtLead">JWT 헤더와 페이로드를 로컬에서 디코드하고 exp · iat · nbf를 KST와 UTC로 확인합니다</p>
           <p class="jwt-notice" data-i18n="jwtNotice">100% Local — Signature Not Verified & Token Never Sent Anywhere</p>
           <p class="jwt-notice-ko" data-i18n="jwtNoticeKo">100% 로컬 처리 · 서명은 검증하지 않으며 토큰은 어디로도 전송되지 않습니다</p>
-          <label class="field">
+          <label class="field" for="jwt-input">
             <span data-i18n="input">입력</span>
             <textarea id="jwt-input" data-i18n-placeholder="placeholderJwt" spellcheck="false"></textarea>
           </label>
@@ -396,16 +420,16 @@
           </div>
           <p class="empty" id="jwt-status" data-i18n="emptyJwt">토큰을 붙여 넣으면 헤더와 페이로드가 여기에 표시됩니다</p>
           <div class="grid-2">
-            <label class="field">
+            <label class="field" for="jwt-header">
               <span data-i18n="jwtHeader">헤더</span>
               <textarea id="jwt-header" readonly spellcheck="false"></textarea>
             </label>
-            <label class="field">
+            <label class="field" for="jwt-payload">
               <span data-i18n="jwtPayload">페이로드</span>
               <textarea id="jwt-payload" readonly spellcheck="false"></textarea>
             </label>
           </div>
-          <label class="field">
+          <label class="field" for="jwt-signature">
             <span data-i18n="jwtSignature">서명</span>
             <input type="text" id="jwt-signature" readonly />
           </label>
@@ -429,8 +453,8 @@
           <aside class="result-cta hidden" data-result-cta="jwt">
             <p class="result-cta-copy" data-i18n="resultCtaJwt">디코드 결과를 확인했습니다. 개발 작업용 패턴 모음이 필요하면 무료 DevClean 치트시트를 참고하세요.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=jwt_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=jwt_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=jwt_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=jwt_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
@@ -438,31 +462,85 @@
         <article class="panel" id="panel-cron" data-panel="cron">
           <p class="lead" data-i18n="cronLead">5필드 Cron 식을 읽고 다음 5회 실행 시각을 KST와 UTC로 미리 봅니다</p>
           <p class="empty" data-i18n="cronZoneNote">일정은 Asia/Seoul 기준으로 계산합니다</p>
-          <div class="preset-row" id="cron-presets"></div>
-          <label class="field">
+          <div class="preset-row" id="cron-presets">
+            <span class="stat-label" data-i18n="presets">실무 프리셋</span>
+            <button type="button" class="preset-btn" data-preset="every-5" data-i18n="presetEvery5">5분마다</button>
+            <button type="button" class="preset-btn" data-preset="hourly" data-i18n="presetHourly">매시</button>
+            <button type="button" class="preset-btn" data-preset="daily-9" data-i18n="presetDaily9">매일 09시</button>
+            <button type="button" class="preset-btn" data-preset="weekdays-9" data-i18n="presetWeekdays9">평일 09시</button>
+            <button type="button" class="preset-btn" data-preset="monthly-1" data-i18n="presetMonthly1">매월 1일</button>
+          </div>
+          <label class="field" for="cron-expr">
             <span data-i18n="cronExpr">Cron 식</span>
-            <input type="text" id="cron-expr" data-i18n-placeholder="placeholderCron" spellcheck="false" />
+            <input type="text" id="cron-expr" value="0 9 * * 1-5" data-i18n-placeholder="placeholderCron" spellcheck="false" />
           </label>
           <div class="cron-builder" id="cron-builder">
-            <label class="field">
+            <label class="field" for="cron-minute">
               <span data-i18n="cronMinute">분</span>
-              <select id="cron-minute"></select>
+              <select id="cron-minute">
+                <option value="*">*</option>
+                <option value="*/5">*/5</option>
+                <option value="*/10">*/10</option>
+                <option value="*/15">*/15</option>
+                <option value="*/30">*/30</option>
+                <option value="0">0</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="45">45</option>
+              </select>
             </label>
-            <label class="field">
+            <label class="field" for="cron-hour">
               <span data-i18n="cronHour">시</span>
-              <select id="cron-hour"></select>
+              <select id="cron-hour">
+                <option value="*">*</option>
+                <option value="0">0</option>
+                <option value="6">6</option>
+                <option value="9">9</option>
+                <option value="12">12</option>
+                <option value="18">18</option>
+              </select>
             </label>
-            <label class="field">
+            <label class="field" for="cron-dom">
               <span data-i18n="cronDom">일</span>
-              <select id="cron-dom"></select>
+              <select id="cron-dom">
+                <option value="*">*</option>
+                <option value="1">1</option>
+                <option value="15">15</option>
+                <option value="28">28</option>
+              </select>
             </label>
-            <label class="field">
+            <label class="field" for="cron-month">
               <span data-i18n="cronMonth">월</span>
-              <select id="cron-month"></select>
+              <select id="cron-month">
+                <option value="*">*</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+              </select>
             </label>
-            <label class="field">
+            <label class="field" for="cron-dow">
               <span data-i18n="cronDow">요일</span>
-              <select id="cron-dow"></select>
+              <select id="cron-dow">
+                <option value="*">*</option>
+                <option value="1-5">1-5</option>
+                <option value="0,6">0,6</option>
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
             </label>
           </div>
           <div class="toolbar">
@@ -488,10 +566,10 @@
             </table>
           </div>
           <aside class="result-cta hidden" data-result-cta="cron">
-            <p class="result-cta-copy" data-i18n="resultCtaCron">다음 실행 시각을 확인했습니다. 반복 작업을 자동화한다면 툴킷의 CLI 스크립트 8종을 함께 볼 수 있습니다.</p>
+            <p class="result-cta-copy" data-i18n="resultCtaCron">다음 실행 시각을 확인했습니다. 반복 작업을 정리할 때도 무료 치트시트를 먼저 받아 두세요.</p>
             <div class="cta-actions">
-              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=cron_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
-              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=result_cta&amp;utm_campaign=cron_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
+              <a class="btn btn-primary result-cta-primary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=cron_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+              <a class="result-cta-secondary" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=cron_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
             </div>
           </aside>
         </article>
@@ -504,12 +582,12 @@
       </details>
 
       <aside class="gumroad-cta" id="gumroad-cta">
-        <p class="cta-kicker" data-i18n="ctaKicker">Gumroad 팩</p>
-        <h2 data-i18n="ctaTitle">DevClean 유료·무료 Gumroad 팩</h2>
-        <p class="cta-lead" data-i18n="ctaLead">정규식과 JSON 업무 키트, 무료 치트시트를 현재 언어로 엽니다</p>
+        <p class="cta-kicker" data-i18n="ctaKicker">무료 $0 스타터</p>
+        <h2 data-i18n="ctaTitle">무료 정규식·JSON 치트시트</h2>
+        <p class="cta-lead" data-i18n="ctaLead">먼저 $0 무료 치트시트를 받고, 필요할 때만 유료 툴킷을 이어서 보세요</p>
         <div class="cta-actions">
-          <a class="btn btn-primary" id="cta-paid" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
-          <a class="btn" id="cta-free" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFree">무료 치트시트</a>
+          <a class="btn btn-primary" id="cta-free" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=footer_cta&amp;utm_campaign=pack_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
+          <a class="btn" id="cta-paid" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&amp;utm_medium=footer_cta&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaPaid">유료 툴킷</a>
         </div>
       </aside>
     </main>
@@ -518,16 +596,18 @@
       <div class="wrap">
         <div data-i18n="footerNote">DevClean Local은 브라우저 전용 로컬 도구 모음과 함께 씁니다. 업로드, 계정, 외부 API가 없습니다</div>
         <div class="footer-links">
-          <a href="https://jinkimshcn.github.io/sheetfix-local/" rel="noopener noreferrer">SheetFix Local</a>
-          <a href="https://jinkimshcn.github.io/imgclean-local/" rel="noopener noreferrer">ImgClean Local</a>
-          <a href="https://jinkimshcn.github.io/pdf-local/" rel="noopener noreferrer">PDF Local</a>
-          <a href="https://jinkimshcn.github.io/qr-local/" rel="noopener noreferrer">QRLocal</a>
-          <a id="footer-gumroad" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean_local&amp;utm_medium=footer&amp;utm_campaign=pack_paid&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="kits">DevClean Gumroad Toolkits</a>
+          <a href="https://jinkimshcn.github.io/sheetfix-local/?utm_source=devclean-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" rel="noopener noreferrer">SheetFix Local</a>
+          <a href="https://jinkimshcn.github.io/imgclean-local/?utm_source=devclean-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" rel="noopener noreferrer">ImgClean Local</a>
+          <a href="https://jinkimshcn.github.io/pdf-local/?utm_source=devclean-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" rel="noopener noreferrer">PDF Local</a>
+          <a href="https://jinkimshcn.github.io/qr-local/?utm_source=devclean-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" rel="noopener noreferrer">QRLocal</a>
+          <a href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=devclean-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" rel="noopener noreferrer">K-Beauty Local</a>
+          <a id="footer-gumroad" href="https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&amp;utm_medium=footer_cta&amp;utm_campaign=pack_free&amp;utm_content=kr" rel="noopener noreferrer" data-i18n="ctaFreePrimary">무료 치트시트 받기 ($0)</a>
           <span data-i18n="noNetwork">네트워크 요청 없음</span>
           <span data-i18n="localOnly">로컬 처리</span>
         </div>
       </div>
     </footer>
+    <script src="./boot-i18n.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

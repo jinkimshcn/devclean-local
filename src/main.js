@@ -25,7 +25,6 @@ import {
   nowTimestamps
 } from './lib/codec.js';
 import { diffLines, toSideBySide, toInline, prettyJsonIfPossible } from './lib/diff.js';
-import { escapeHtml } from './lib/escape.js';
 import { buildDemoJwt, decodeJwt } from './lib/jwt.js';
 import { CRON_PRESETS, buildCronExpression, explainCron, nextCronRuns, parseCron } from './lib/cron.js';
 
@@ -99,9 +98,38 @@ function codecReason(message) {
   return map[message] || message;
 }
 
+let announceTimer = 0;
+
+function announce(message, kind = 'ok') {
+  const polite = $('live-polite');
+  const alert = $('live-alert');
+  if (!message) return;
+  window.clearTimeout(announceTimer);
+  announceTimer = window.setTimeout(() => {
+    if (kind === 'error') {
+      if (polite) polite.textContent = '';
+      if (alert && alert.textContent !== message) alert.textContent = message;
+      return;
+    }
+    if (alert) alert.textContent = '';
+    if (polite && polite.textContent !== message) polite.textContent = message;
+  }, 200);
+}
+
 function setStatus(el, message, kind = 'empty') {
   el.className = kind;
   el.textContent = message;
+  if (message && (kind === 'ok' || kind === 'error')) announce(message, kind);
+}
+
+function clearNode(node) {
+  if (node) node.replaceChildren();
+}
+
+function appendTextCell(tr, value) {
+  const td = document.createElement('td');
+  td.textContent = value == null ? '' : String(value);
+  tr.appendChild(td);
 }
 
 async function copyText(text) {
@@ -161,20 +189,20 @@ function applyI18n() {
 }
 
 function updateGumroadLinks() {
-  const links = gumroadLinks(state.lang, 'footer', 'pack');
+  const links = gumroadLinks(state.lang, 'footer_cta', 'pack');
   const paid = $('cta-paid');
   const free = $('cta-free');
   const footer = $('footer-gumroad');
   if (paid) paid.href = links.paid;
   if (free) free.href = links.free;
-  if (footer) footer.href = links.paid;
+  if (footer) footer.href = links.free;
   document.querySelectorAll('[data-result-cta]').forEach((block) => {
     const tab = block.getAttribute('data-result-cta');
     const result = resultCtaLinks(state.lang, tab);
     const primary = block.querySelector('.result-cta-primary');
     const secondary = block.querySelector('.result-cta-secondary');
-    if (primary) primary.href = result.primary === 'paid' ? result.paid : result.free;
-    if (secondary) secondary.href = result.primary === 'paid' ? result.free : result.paid;
+    if (primary) primary.href = result.free;
+    if (secondary) secondary.href = result.paid;
   });
   syncResultCtas();
 }
@@ -204,7 +232,7 @@ function syncResultCtas() {
 function renderGuideIndex() {
   const host = $('guide-index');
   if (!host) return;
-  host.innerHTML = '';
+  clearNode(host);
   const langs = state.lang === 'ko' ? ['ko', 'en'] : ['en', 'ko'];
   for (const lang of langs) {
     const group = document.createElement('section');
@@ -241,6 +269,7 @@ function setLang(lang) {
   window.localStorage.setItem('devclean-lang', state.lang);
   applyI18n();
   persistUrl();
+  renderParams(readParams());
   runRegex();
   renderDiff();
   if ($('json-input').value.trim()) runJson(state.lastJsonAction);
@@ -306,7 +335,7 @@ function renderPresets() {
     money: t('presetMoney'),
     'csv-quotes': t('presetCsv')
   };
-  host.innerHTML = '';
+  clearNode(host);
   const title = document.createElement('span');
   title.className = 'stat-label';
   title.textContent = t('presets');
@@ -317,15 +346,19 @@ function renderPresets() {
     btn.className = 'preset-btn';
     btn.dataset.preset = preset.id;
     btn.textContent = labels[preset.id] || preset.id;
+    host.appendChild(btn);
+  }
+  host.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const preset = REGEX_PRESETS.find((item) => item.id === btn.dataset.preset);
+      if (!preset) return;
       $('regex-pattern').value = preset.pattern;
       state.regexFlags = preset.flags;
       syncFlagButtons();
       if (!$('regex-input').value.trim()) $('regex-input').value = preset.sample;
       runRegex();
     });
-    host.appendChild(btn);
-  }
+  });
 }
 
 function syncFlagButtons() {
@@ -340,8 +373,8 @@ function runRegex() {
   const result = findMatches(text, pattern, currentFlags());
   const highlight = $('regex-highlight');
   const tbody = $('regex-groups').querySelector('tbody');
-  tbody.innerHTML = '';
-  highlight.innerHTML = '';
+  clearNode(tbody);
+  clearNode(highlight);
   if (!pattern) {
     setStatus($('regex-status'), t('emptyOutput'), 'empty');
     highlight.textContent = text;
@@ -368,13 +401,19 @@ function runRegex() {
   result.matches.forEach((item, idx) => {
     if (!item.groups.length) {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${idx + 1}</td><td>${item.index}</td><td>0</td><td>${escapeHtml(item.match)}</td>`;
+      appendTextCell(tr, idx + 1);
+      appendTextCell(tr, item.index);
+      appendTextCell(tr, 0);
+      appendTextCell(tr, item.match);
       tbody.appendChild(tr);
       return;
     }
     item.groups.forEach((group) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${idx + 1}</td><td>${item.index}</td><td>${escapeHtml(String(group.index))}</td><td>${escapeHtml(group.value)}</td>`;
+      appendTextCell(tr, idx + 1);
+      appendTextCell(tr, item.index);
+      appendTextCell(tr, group.index);
+      appendTextCell(tr, group.value);
       tbody.appendChild(tr);
     });
   });
@@ -409,25 +448,35 @@ function applyText(next) {
 
 function renderParams(params) {
   const tbody = $('codec-params').querySelector('tbody');
-  tbody.innerHTML = '';
+  clearNode(tbody);
   const rows = params.length ? params : [{ key: '', value: '' }];
-  for (const row of rows) {
+  rows.forEach((row, index) => {
     const tr = document.createElement('tr');
     const keyTd = document.createElement('td');
     const valTd = document.createElement('td');
+    const keyLabel = document.createElement('label');
+    const valLabel = document.createElement('label');
     const keyInput = document.createElement('input');
     const valInput = document.createElement('input');
     keyInput.type = 'text';
     valInput.type = 'text';
+    keyInput.id = `codec-param-key-${index}`;
+    valInput.id = `codec-param-value-${index}`;
     keyInput.value = row.key;
     valInput.value = row.value;
     keyInput.dataset.role = 'key';
     valInput.dataset.role = 'value';
-    keyTd.appendChild(keyInput);
-    valTd.appendChild(valInput);
+    keyLabel.htmlFor = keyInput.id;
+    valLabel.htmlFor = valInput.id;
+    keyLabel.className = 'sr-only';
+    valLabel.className = 'sr-only';
+    keyLabel.textContent = `${t('paramKey')} ${index + 1}`;
+    valLabel.textContent = `${t('paramValue')} ${index + 1}`;
+    keyTd.append(keyLabel, keyInput);
+    valTd.append(valLabel, valInput);
     tr.append(keyTd, valTd);
     tbody.appendChild(tr);
-  }
+  });
 }
 
 function readParams() {
@@ -460,7 +509,7 @@ function renderDiff() {
     right = prettyJsonIfPossible(right);
   }
   const view = $('diff-view');
-  view.innerHTML = '';
+  clearNode(view);
   if (!left && !right) {
     $('diff-added').textContent = '0';
     $('diff-removed').textContent = '0';
@@ -535,10 +584,13 @@ function jwtStatusLabel(status) {
 
 function renderJwtClaims(claims) {
   const tbody = $('jwt-claims').querySelector('tbody');
-  tbody.innerHTML = '';
+  clearNode(tbody);
   for (const claim of claims) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${escapeHtml(claim.name)}</td><td>${claim.numeric == null ? '—' : escapeHtml(String(claim.numeric))}</td><td>${escapeHtml(claim.utc || '—')}</td><td>${escapeHtml(claim.kst || '—')}</td>`;
+    appendTextCell(tr, claim.name);
+    appendTextCell(tr, claim.numeric == null ? '—' : claim.numeric);
+    appendTextCell(tr, claim.utc || '—');
+    appendTextCell(tr, claim.kst || '—');
     tbody.appendChild(tr);
   }
 }
@@ -590,7 +642,7 @@ function fillCronSelect(id, values, current) {
   const select = $(id);
   const options = [...values];
   if (current && !options.includes(current)) options.push(current);
-  select.innerHTML = '';
+  clearNode(select);
   for (const value of options) {
     const option = document.createElement('option');
     option.value = value;
@@ -628,7 +680,7 @@ function renderCronPresets() {
     'weekdays-9': t('presetWeekdays9'),
     'monthly-1': t('presetMonthly1')
   };
-  host.innerHTML = '';
+  clearNode(host);
   const title = document.createElement('span');
   title.className = 'stat-label';
   title.textContent = t('presets');
@@ -649,10 +701,12 @@ function renderCronPresets() {
 
 function renderCronRuns(runs) {
   const tbody = $('cron-runs').querySelector('tbody');
-  tbody.innerHTML = '';
+  clearNode(tbody);
   runs.forEach((run, index) => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${index + 1}</td><td>${escapeHtml(run.kst)}</td><td>${escapeHtml(run.utc)}</td>`;
+    appendTextCell(tr, index + 1);
+    appendTextCell(tr, run.kst);
+    appendTextCell(tr, run.utc);
     tbody.appendChild(tr);
   });
 }
@@ -957,6 +1011,7 @@ function init() {
     runCron();
   }
   syncResultCtas();
+  document.documentElement.classList.add('app-ready');
 }
 
 init();
