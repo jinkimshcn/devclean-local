@@ -17,17 +17,23 @@ export const GUMROAD = {
   }
 };
 
-export const RESULT_MODES = {
-  json: { utmMode: 'json', primary: 'free' },
-  regex: { utmMode: 'regex', primary: 'free' },
-  text: { utmMode: 'text', primary: 'free' },
-  codec: { utmMode: 'encode', primary: 'free' },
-  diff: { utmMode: 'diff', primary: 'free' },
-  jwt: { utmMode: 'jwt', primary: 'free' },
-  cron: { utmMode: 'cron', primary: 'free' }
+export const UTM_SOURCE = 'devclean-local';
+
+export const RESULT_CTA = {
+  paid: {
+    medium: 'result_cta',
+    campaign: 'primary_paid'
+  },
+  free: {
+    medium: 'result_cta',
+    campaign: 'secondary_free'
+  }
 };
 
-export const UTM_SOURCE = 'devclean-local';
+export const FOOTER_FREE = {
+  medium: 'footer_cta',
+  campaign: 'pack_free'
+};
 
 export function utmLang(lang) {
   return lang === 'en' ? 'en' : 'kr';
@@ -60,11 +66,14 @@ export function gumroadLinks(lang, medium = 'footer_cta', campaignPrefix = 'pack
   };
 }
 
-export function resultCtaLinks(lang, tab) {
-  const mode = RESULT_MODES[tab] || RESULT_MODES.json;
+export function resultCtaLinks(lang) {
   return {
-    primary: mode.primary,
-    free: gumroadUrl(lang, 'free', { medium: 'result_cta', campaign: `${mode.utmMode}_free` }),
-    paid: gumroadUrl(lang, 'paid', { medium: 'result_cta', campaign: `${mode.utmMode}_paid` })
+    primary: 'paid',
+    paid: gumroadUrl(lang, 'paid', RESULT_CTA.paid),
+    free: gumroadUrl(lang, 'free', RESULT_CTA.free)
   };
+}
+
+export function footerFreeLink(lang) {
+  return gumroadUrl(lang, 'free', FOOTER_FREE);
 }

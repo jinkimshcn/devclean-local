@@ -247,6 +247,25 @@ function renderBootI18n() {
   if (langBtn && dict.langSwitchAria) langBtn.setAttribute('aria-label', dict.langSwitchAria);
   var jwtNoticeKo = document.querySelector('.jwt-notice-ko');
   if (jwtNoticeKo) jwtNoticeKo.hidden = lang !== 'ko';
+  var packs = {
+    ko: {
+      paid: 'https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=primary_paid&utm_content=kr',
+      free: 'https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=secondary_free&utm_content=kr',
+      footer: 'https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=footer_cta&utm_campaign=pack_free&utm_content=kr'
+    },
+    en: {
+      paid: 'https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=primary_paid&utm_content=en',
+      free: 'https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=secondary_free&utm_content=en',
+      footer: 'https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=footer_cta&utm_campaign=pack_free&utm_content=en'
+    }
+  };
+  var pack = packs[lang] || packs.ko;
+  var paid = document.getElementById('result-cta-paid');
+  var free = document.getElementById('result-cta-free');
+  var footer = document.getElementById('footer-gumroad');
+  if (paid) paid.setAttribute('href', pack.paid);
+  if (free) free.setAttribute('href', pack.free);
+  if (footer) footer.setAttribute('href', pack.footer);
 })();
 `
   );

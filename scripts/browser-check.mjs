@@ -15,8 +15,8 @@ page.on('console', (msg) => {
 });
 
 await page.goto(`${base}?tab=json&lang=en`, { waitUntil: 'networkidle' });
-if (await page.locator('[data-result-cta="json"]').isVisible()) {
-  errors.push('JSON result CTA should stay hidden until a result exists');
+if (await page.locator('#result-cta').isVisible()) {
+  errors.push('Result CTA should stay hidden until a result exists');
 }
 await page.click('#json-sample');
 await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
@@ -87,57 +87,51 @@ for (const expected of [
     errors.push(`Missing footer link ${expected}`);
   }
 }
-const krPaid = await page.locator('#cta-paid').getAttribute('href');
-const krFree = await page.locator('#cta-free').getAttribute('href');
-if (!krPaid?.includes('devclean-kr-regex-json-automation-toolkit') || !krPaid.includes('utm_medium=footer_cta') || !krPaid.includes('utm_content=kr') || !krPaid.includes('utm_source=devclean-local')) {
-  errors.push(`KR paid CTA mismatch: ${krPaid}`);
-}
-if (!krFree?.includes('devclean-kr-regex-json-cheatsheet-free') || !krFree.includes('utm_campaign=pack_free') || !krFree.includes('utm_medium=footer_cta')) {
-  errors.push(`KR free CTA mismatch: ${krFree}`);
-}
+const KR_PAID = 'https://jinkim6.gumroad.com/l/devclean-kr-regex-json-automation-toolkit?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=primary_paid&utm_content=kr';
+const KR_FREE = 'https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=secondary_free&utm_content=kr';
+const KR_FOOTER = 'https://jinkim6.gumroad.com/l/devclean-kr-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=footer_cta&utm_campaign=pack_free&utm_content=kr';
+const EN_PAID = 'https://jinkim6.gumroad.com/l/devclean-regex-json-ops-toolkit?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=primary_paid&utm_content=en';
+const EN_FREE = 'https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=result_cta&utm_campaign=secondary_free&utm_content=en';
+const EN_FOOTER = 'https://jinkim6.gumroad.com/l/devclean-regex-json-cheatsheet-free?utm_source=devclean-local&utm_medium=footer_cta&utm_campaign=pack_free&utm_content=en';
+
+const gumroadCount = await page.locator('a[href*="jinkim6.gumroad.com"]').count();
+if (gumroadCount !== 3) errors.push(`Expected 3 homepage Gumroad links, found ${gumroadCount}`);
+const krFooter = await page.locator('#footer-gumroad').getAttribute('href');
+if (krFooter !== KR_FOOTER) errors.push(`KR footer CTA mismatch: ${krFooter}`);
 
 await page.click('[data-tab="json"]');
-if (!(await page.locator('[data-result-cta="json"]').isVisible())) {
+if (!(await page.locator('#result-cta').isVisible())) {
   errors.push('JSON result CTA missing after conversion');
 }
-const jsonPrimary = await page.locator('[data-result-cta="json"] .result-cta-primary').getAttribute('href');
-if (!jsonPrimary?.includes('utm_medium=result_cta') || !jsonPrimary.includes('utm_campaign=json_free') || !jsonPrimary.includes('utm_content=kr')) {
-  errors.push(`JSON result CTA mismatch: ${jsonPrimary}`);
-}
+const krPaid = await page.locator('#result-cta-paid').getAttribute('href');
+const krFree = await page.locator('#result-cta-free').getAttribute('href');
+if (krPaid !== KR_PAID) errors.push(`KR paid result CTA mismatch: ${krPaid}`);
+if (krFree !== KR_FREE) errors.push(`KR free result CTA mismatch: ${krFree}`);
+const krPaidCopy = await page.locator('#result-cta-paid').textContent();
+if (!krPaidCopy?.includes('유료 툴킷')) errors.push(`KR paid CTA copy mismatch: ${krPaidCopy}`);
+
 await page.click('[data-tab="text"]');
-if (!(await page.locator('[data-result-cta="text"]').isVisible())) {
+if (!(await page.locator('#result-cta').isVisible())) {
   errors.push('Text result CTA missing after cleanup');
 }
-const textPrimary = await page.locator('[data-result-cta="text"] .result-cta-primary').getAttribute('href');
-if (!textPrimary?.includes('devclean-kr-regex-json-cheatsheet-free') || !textPrimary.includes('utm_campaign=text_free') || !textPrimary.includes('utm_source=devclean-local')) {
-  errors.push(`Text result CTA mismatch: ${textPrimary}`);
-}
 await page.click('[data-tab="codec"]');
-if (!(await page.locator('[data-result-cta="codec"]').isVisible())) {
+if (!(await page.locator('#result-cta').isVisible())) {
   errors.push('Encode result CTA missing after conversion');
-}
-const encodePrimary = await page.locator('[data-result-cta="codec"] .result-cta-primary').getAttribute('href');
-if (!encodePrimary?.includes('utm_campaign=encode_free') || !encodePrimary.includes('cheatsheet-free')) {
-  errors.push(`Encode result CTA mismatch: ${encodePrimary}`);
 }
 
 await page.click('#lang-btn');
 await page.waitForFunction(() => document.documentElement.lang === 'en');
-const enPaid = await page.locator('#cta-paid').getAttribute('href');
-const enFree = await page.locator('#cta-free').getAttribute('href');
-if (!enPaid?.includes('devclean-regex-json-ops-toolkit') || !enPaid.includes('utm_medium=footer_cta') || !enPaid.includes('utm_content=en') || !enPaid.includes('utm_source=devclean-local')) {
-  errors.push(`EN paid CTA mismatch: ${enPaid}`);
-}
-if (!enFree?.includes('devclean-regex-json-cheatsheet-free') || !enFree.includes('utm_campaign=pack_free') || !enFree.includes('utm_medium=footer_cta')) {
-  errors.push(`EN free CTA mismatch: ${enFree}`);
-}
+const enPaid = await page.locator('#result-cta-paid').getAttribute('href');
+const enFree = await page.locator('#result-cta-free').getAttribute('href');
+const enFooter = await page.locator('#footer-gumroad').getAttribute('href');
+if (enPaid !== EN_PAID) errors.push(`EN paid result CTA mismatch: ${enPaid}`);
+if (enFree !== EN_FREE) errors.push(`EN free result CTA mismatch: ${enFree}`);
+if (enFooter !== EN_FOOTER) errors.push(`EN footer CTA mismatch: ${enFooter}`);
+const enPaidCopy = await page.locator('#result-cta-paid').textContent();
+if (!enPaidCopy?.includes('paid toolkit')) errors.push(`EN paid CTA copy mismatch: ${enPaidCopy}`);
 await page.click('[data-tab="cron"]');
-if (!(await page.locator('[data-result-cta="cron"]').isVisible())) {
+if (!(await page.locator('#result-cta').isVisible())) {
   errors.push('Cron result CTA missing after next-run listing');
-}
-const cronPrimary = await page.locator('[data-result-cta="cron"] .result-cta-primary').getAttribute('href');
-if (!cronPrimary?.includes('devclean-regex-json-cheatsheet-free') || !cronPrimary.includes('utm_campaign=cron_free') || !cronPrimary.includes('utm_content=en')) {
-  errors.push(`Cron result CTA mismatch: ${cronPrimary}`);
 }
 const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
 if (!csp?.includes("connect-src 'none'")) {

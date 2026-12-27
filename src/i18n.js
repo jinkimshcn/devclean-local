@@ -167,15 +167,11 @@ export const STRINGS = {
     ctaTitle: '무료 정규식·JSON 치트시트',
     ctaLead: '먼저 $0 무료 치트시트를 받고, 필요할 때만 유료 툴킷을 이어서 보세요',
     ctaPaid: '유료 툴킷',
+    ctaPaidPrimary: '유료 툴킷 보기',
     ctaFree: '무료 치트시트 $0',
     ctaFreePrimary: '무료 치트시트 받기 ($0)',
-    resultCtaJson: '변환 결과를 받았습니다. JSON·CSV를 자주 다룬다면 무료 정규식·JSON 치트시트(PDF)를 옆에 두고 쓰세요.',
-    resultCtaRegex: '추출이 끝났습니다. 검증된 패턴을 다시 쓰고 싶다면 무료 치트시트에서 자주 쓰는 정규식을 확인하세요.',
-    resultCtaText: '목록 정리가 끝났습니다. 같은 정리를 반복한다면 무료 치트시트의 패턴부터 옆에 두고 쓰세요.',
-    resultCtaEncode: '변환 결과를 복사했습니다. 개발·운영 작업에서 자주 쓰는 패턴은 무료 DevClean 치트시트에 모아 두었습니다.',
-    resultCtaDiff: '비교가 끝났습니다. 텍스트·데이터 정리 작업을 자주 한다면 무료 치트시트를 받아 두세요.',
-    resultCtaJwt: '디코드 결과를 확인했습니다. 개발 작업용 패턴 모음이 필요하면 무료 DevClean 치트시트를 참고하세요.',
-    resultCtaCron: '다음 실행 시각을 확인했습니다. 반복 작업을 정리할 때도 무료 치트시트를 먼저 받아 두세요.',
+    ctaFreeSecondary: '무료 치트시트 받기 ($0+)',
+    resultCtaShared: '결과가 준비되었습니다. 반복 작업은 유료 툴킷으로 자동화하고, 먼저 $0+ 무료 치트시트를 받아 두세요.',
     paramKey: '파라미터 키',
     paramValue: '파라미터 값',
     noNetwork: '네트워크 요청 없음',
@@ -419,15 +415,11 @@ export const STRINGS = {
     ctaTitle: 'Free regex and JSON cheat sheet',
     ctaLead: 'Start with the $0 cheat sheet, then open the paid toolkit only if you need batch scripts',
     ctaPaid: 'Paid toolkit',
+    ctaPaidPrimary: 'Get the paid toolkit',
     ctaFree: 'Free cheat sheet $0',
     ctaFreePrimary: 'Get the free cheat sheet ($0)',
-    resultCtaJson: 'Converted. If you handle JSON and CSV often, keep the free Regex & JSON cheat sheet (PDF) nearby.',
-    resultCtaRegex: 'Extraction done. The free cheat sheet collects common regex patterns you can reuse.',
-    resultCtaText: 'List cleaned. Keep the free cheat sheet nearby if you repeat this cleanup.',
-    resultCtaEncode: 'Result copied. Common patterns for dev and ops tasks are collected in the free DevClean cheat sheet.',
-    resultCtaDiff: 'Comparison finished. If you clean text and data often, download the free cheat sheet.',
-    resultCtaJwt: 'Decoded. For a compact set of developer patterns, see the free DevClean cheat sheet.',
-    resultCtaCron: 'Next run times are listed. Download the free cheat sheet first if you repeat this schedule work.',
+    ctaFreeSecondary: 'Get the free cheat sheet ($0+)',
+    resultCtaShared: 'Your result is ready. Automate repeat work with the paid toolkit, or start with the free $0+ cheat sheet.',
     paramKey: 'Parameter key',
     paramValue: 'Parameter value',
     noNetwork: 'No network requests',
@@ -513,7 +505,7 @@ export function detectInitialLang() {
   if (query === 'en' || query === 'ko') return query;
   const stored = window.localStorage.getItem('devclean-lang');
   if (stored === 'en' || stored === 'ko') return stored;
-  return navigator.language && navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
+  return 'ko';
 }
 
 export function detectInitialTab() {
