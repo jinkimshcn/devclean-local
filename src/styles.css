@@ -678,9 +678,20 @@ th {
 }
 
 .result-cta-secondary {
-  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--bg-soft);
+  color: var(--text);
   font-size: 13px;
-  color: var(--muted);
+  text-decoration: none;
+}
+
+.result-cta-secondary:hover {
+  border-color: var(--accent);
 }
 
 .footer {

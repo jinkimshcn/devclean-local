@@ -14,7 +14,7 @@
     }
   }
   if (lang !== 'en' && lang !== 'ko') {
-    lang = (navigator.language || '').toLowerCase().indexOf('ko') === 0 ? 'ko' : 'en';
+    lang = 'ko';
   }
   document.documentElement.lang = lang;
   document.documentElement.setAttribute('data-boot-lang', lang);

@@ -1,5 +1,5 @@
 import { STRINGS, TABS, detectInitialLang, detectInitialTab } from './i18n.js';
-import { gumroadLinks, resultCtaLinks } from './links.js';
+import { footerFreeLink, resultCtaLinks } from './links.js';
 import { GUIDES } from './guides-data.js';
 import { convertJsonTool } from './lib/convert.js';
 import { REGEX_PRESETS, findMatches, extractMatches, highlightMatches, normalizeFlags } from './lib/regex.js';
@@ -189,21 +189,13 @@ function applyI18n() {
 }
 
 function updateGumroadLinks() {
-  const links = gumroadLinks(state.lang, 'footer_cta', 'pack');
-  const paid = $('cta-paid');
-  const free = $('cta-free');
+  const result = resultCtaLinks(state.lang);
+  const paid = $('result-cta-paid');
+  const free = $('result-cta-free');
   const footer = $('footer-gumroad');
-  if (paid) paid.href = links.paid;
-  if (free) free.href = links.free;
-  if (footer) footer.href = links.free;
-  document.querySelectorAll('[data-result-cta]').forEach((block) => {
-    const tab = block.getAttribute('data-result-cta');
-    const result = resultCtaLinks(state.lang, tab);
-    const primary = block.querySelector('.result-cta-primary');
-    const secondary = block.querySelector('.result-cta-secondary');
-    if (primary) primary.href = result.free;
-    if (secondary) secondary.href = result.paid;
-  });
+  if (paid) paid.href = result.paid;
+  if (free) free.href = result.free;
+  if (footer) footer.href = footerFreeLink(state.lang);
   syncResultCtas();
 }
 
@@ -223,10 +215,8 @@ function hasModeResult(tab) {
 }
 
 function syncResultCtas() {
-  document.querySelectorAll('[data-result-cta]').forEach((block) => {
-    const tab = block.getAttribute('data-result-cta');
-    block.classList.toggle('hidden', !hasModeResult(tab));
-  });
+  const block = $('result-cta');
+  if (block) block.classList.toggle('hidden', !hasModeResult(state.tab));
 }
 
 function renderGuideIndex() {

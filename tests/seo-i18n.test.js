@@ -56,25 +56,25 @@ test('homepage footer and CTA link sister tools and Gumroad packs with UTM', () 
   assert.match(html, /https:\/\/jinkimshcn\.github\.io\/qr-local\//);
   assert.match(html, /https:\/\/jinkimshcn\.github\.io\/kbeauty-local\//);
   assert.match(html, /K-Beauty Local/);
-  assert.match(html, /id="gumroad-cta"/);
-  assert.match(html, /devclean-kr-regex-json-automation-toolkit\?utm_source=devclean-local&amp;utm_medium=footer_cta&amp;utm_campaign=pack_paid&amp;utm_content=kr/);
+  assert.match(html, /id="footer-gumroad"/);
   assert.match(html, /devclean-kr-regex-json-cheatsheet-free\?utm_source=devclean-local&amp;utm_medium=footer_cta&amp;utm_campaign=pack_free&amp;utm_content=kr/);
+  assert.equal(html.includes('id="gumroad-cta"'), false);
+  assert.equal(html.includes('https://jinkim6.gumroad.com/"'), false);
+  assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com/g) || []).length, 3);
 });
 
 test('index.html includes the Google Search Console verification tag', () => {
   assert.match(html, /<meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" \/>/);
 });
 
-test('each tool mode has a result-screen Gumroad CTA with standardized UTM', () => {
-  for (const mode of ['json', 'regex', 'text', 'codec', 'diff', 'jwt', 'cron']) {
-    assert.match(html, new RegExp(`class="result-cta hidden" data-result-cta="${mode}"`));
-  }
-  assert.match(html, /utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=json_free&amp;utm_content=kr/);
-  assert.match(html, /utm_medium=result_cta&amp;utm_campaign=text_free&amp;utm_content=kr/);
-  assert.match(html, /utm_medium=result_cta&amp;utm_campaign=encode_free&amp;utm_content=kr/);
-  assert.match(html, /utm_medium=result_cta&amp;utm_campaign=cron_free&amp;utm_content=kr/);
-  assert.match(html, /변환 결과를 받았습니다/);
-  assert.match(html, /목록 정리가 끝났습니다/);
+test('homepage compresses Gumroad CTAs to one paid and one free result pair', () => {
+  assert.match(html, /class="result-cta hidden" id="result-cta" data-result-cta="shared"/);
+  assert.equal((html.match(/data-result-cta="/g) || []).length, 1);
+  assert.match(html, /id="result-cta-paid"[^>]*href="https:\/\/jinkim6\.gumroad\.com\/l\/devclean-kr-regex-json-automation-toolkit\?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=primary_paid&amp;utm_content=kr"/);
+  assert.match(html, /id="result-cta-free"[^>]*href="https:\/\/jinkim6\.gumroad\.com\/l\/devclean-kr-regex-json-cheatsheet-free\?utm_source=devclean-local&amp;utm_medium=result_cta&amp;utm_campaign=secondary_free&amp;utm_content=kr"/);
+  assert.match(html, /결과가 준비되었습니다/);
+  assert.equal(html.includes('utm_campaign=json_free'), false);
+  assert.equal(html.includes('utm_campaign=json_paid'), false);
 });
 
 test('homepage includes CSP, referrer policy, skip target, and live regions', () => {
