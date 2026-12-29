@@ -190,7 +190,7 @@ export const STRINGS = {
     placeholderCron: '예: 0 9 * * 1-5',
     sqlWrap: "SQL IN 목록",
     mdWrap: 'Markdown 글머리',
-    guidesTitle: 'Guides / 실무 가이드',
+    guidesTitle: '실무 가이드',
     guidesLead: 'JSON, 정규식, 목록, 인코딩, 타임스탬프, Diff, JWT, Cron 실무 페이지',
     emptyJwt: '토큰을 붙여 넣으면 헤더와 페이로드가 여기에 표시됩니다',
     jwtReasons: {
