@@ -27,6 +27,7 @@
     <meta name="twitter:description" content="100% client-side bilingual EN/KR utility console. No uploads, no accounts, no server calls" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <noscript><style>html:not(.i18n-ready) body{visibility:visible}</style></noscript>
     <script src="./boot.js"></script>
     <style>
       .panel{display:none}
@@ -39,7 +40,8 @@
       .hero-actions{min-height:48px}
       .trust-row{min-height:28px}
       .lang-btn{min-width:76px}
-      @media (max-width:860px){#tool{min-height:920px}.tabs{min-height:52px}.hero{min-height:168px}}
+      html:not(.i18n-ready) body{visibility:hidden}
+      @media (max-width:860px){#tool{min-height:920px}.tabs{min-height:52px}.hero{min-height:168px}.topbar{min-height:70px}}
     </style>
     <script type="application/ld+json">
       {
@@ -113,7 +115,6 @@
         <article class="panel active" id="panel-json" data-panel="json">
           <p class="lead" data-i18n="jsonLead">JSON을 검증·정렬하고 배열을 CSV 또는 Markdown 표로 바꿉니다. CSV는 JSON으로 되돌립니다</p>
           <div class="toolbar toolbar-primary">
-            <button type="button" class="btn btn-example" id="json-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="json-pretty" data-i18n="pretty">정렬</button>
             <button type="button" class="btn" id="json-clear" data-i18n="clear">비우기</button>
           </div>
@@ -188,7 +189,6 @@
           <div class="toolbar">
             <button type="button" class="btn btn-primary" id="regex-extract" data-i18n="extractRaw">추출 (원본)</button>
             <button type="button" class="btn" id="regex-extract-dedupe" data-i18n="extractDedupe">추출 (중복 제거)</button>
-            <button type="button" class="btn btn-example" id="regex-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="regex-clear" data-i18n="clear">비우기</button>
           </div>
           <p class="empty status-line" id="regex-status" data-i18n="emptyOutput">붙여 넣거나 예시로 체험하면 결과가 여기에 표시됩니다</p>
@@ -258,7 +258,6 @@
             <button type="button" class="btn" id="text-camel" data-i18n="caseCamel">camelCase</button>
             <button type="button" class="btn" id="text-snake" data-i18n="caseSnake">snake_case</button>
             <button type="button" class="btn" id="text-kebab" data-i18n="caseKebab">kebab-case</button>
-            <button type="button" class="btn btn-example" id="text-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="text-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="grid-2">
@@ -296,7 +295,6 @@
             <button type="button" class="btn" id="codec-b64-enc" data-i18n="b64Encode">Base64 인코딩</button>
             <button type="button" class="btn" id="codec-b64-dec" data-i18n="b64Decode">Base64 디코딩</button>
             <button type="button" class="btn btn-primary" id="codec-parse" data-i18n="parseUrl">쿼리 분해</button>
-            <button type="button" class="btn btn-example" id="codec-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="codec-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="output-panel" id="codec-output-panel">
@@ -367,7 +365,6 @@
               <input type="checkbox" id="diff-pretty" />
               <span data-i18n="prettyJsonDiff">JSON이면 정렬 후 비교</span>
             </label>
-            <button type="button" class="btn btn-example" id="diff-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="diff-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="grid-2">
@@ -401,7 +398,6 @@
           </label>
           <div class="toolbar">
             <button type="button" class="btn btn-primary" id="jwt-decode" data-i18n="jwtDecode">디코드</button>
-            <button type="button" class="btn btn-example" id="jwt-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="jwt-clear" data-i18n="clear">비우기</button>
             <span class="jwt-badge" id="jwt-badge" data-status="empty">—</span>
           </div>
@@ -527,7 +523,6 @@
           </div>
           <div class="toolbar">
             <button type="button" class="btn btn-primary" id="cron-run" data-i18n="cronExplain">설명</button>
-            <button type="button" class="btn btn-example" id="cron-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="cron-clear" data-i18n="clear">비우기</button>
           </div>
           <div class="output-panel" id="cron-output-panel">

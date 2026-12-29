@@ -87,9 +87,16 @@ function samples() {
   return SAMPLES[state.lang] || SAMPLES.ko;
 }
 
+function syncHeaderOffset() {
+  const header = document.querySelector('.topbar');
+  const height = header ? Math.ceil(header.getBoundingClientRect().height) : 64;
+  document.documentElement.style.setProperty('--header-h', `${height}px`);
+}
+
 function revealResult(id) {
   const el = $(id);
   if (!el) return;
+  syncHeaderOffset();
   const mobile = window.matchMedia('(max-width: 860px)').matches;
   el.scrollIntoView({ block: mobile ? 'start' : 'nearest', inline: 'nearest' });
 }
@@ -224,6 +231,7 @@ function applyI18n() {
   renderPresets();
   renderCronPresets();
   renderGuideIndex();
+  document.documentElement.classList.add('i18n-ready');
 }
 
 function updateGumroadLinks() {
@@ -770,6 +778,55 @@ function runCron() {
   syncResultCtas();
 }
 
+function loadCurrentExample() {
+  if (state.tab === 'regex') {
+    const preset = REGEX_PRESETS[2];
+    $('regex-pattern').value = presetPattern(preset, state.lang);
+    $('regex-input').value = presetSample(preset, state.lang);
+    state.regexFlags = preset.flags;
+    syncFlagButtons();
+    runRegex();
+    extractRegex(false);
+    revealResult('regex-output-panel');
+    return;
+  }
+  if (state.tab === 'text') {
+    $('text-input').value = samples().text;
+    applyText(dedupeLines(samples().text));
+    revealResult('text-output-panel');
+    return;
+  }
+  if (state.tab === 'codec') {
+    $('codec-input').value = samples().codec;
+    $('codec-parse').click();
+    revealResult('codec-output-panel');
+    return;
+  }
+  if (state.tab === 'diff') {
+    $('diff-left').value = samples().diffLeft;
+    $('diff-right').value = samples().diffRight;
+    $('diff-pretty').checked = true;
+    renderDiff();
+    revealResult('diff-output-panel');
+    return;
+  }
+  if (state.tab === 'jwt') {
+    $('jwt-input').value = samples().jwt;
+    runJwt();
+    revealResult('jwt-output-panel');
+    return;
+  }
+  if (state.tab === 'cron') {
+    $('cron-expr').value = samples().cron;
+    runCron();
+    revealResult('cron-output-panel');
+    return;
+  }
+  $('json-input').value = samples().json;
+  runJson('pretty');
+  revealResult('json-output-panel');
+}
+
 function bind() {
   document.querySelectorAll('.tab').forEach((btn) => {
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
@@ -786,16 +843,7 @@ function bind() {
   $('json-csv').addEventListener('click', () => runJsonAndReveal('csv'));
   $('json-md').addEventListener('click', () => runJsonAndReveal('markdown'));
   $('json-from-csv').addEventListener('click', () => runJsonAndReveal('csv-to-json'));
-  const loadJsonExample = () => {
-    $('json-input').value = samples().json;
-    runJson('pretty');
-    revealResult('json-output-panel');
-  };
-  $('json-sample').addEventListener('click', loadJsonExample);
-  $('hero-try').addEventListener('click', () => {
-    setTab('json');
-    loadJsonExample();
-  });
+  $('hero-try').addEventListener('click', loadCurrentExample);
   $('json-clear').addEventListener('click', () => {
     $('json-input').value = '';
     $('json-output').value = '';
@@ -826,16 +874,6 @@ function bind() {
   $('regex-input').addEventListener('input', runRegex);
   $('regex-extract').addEventListener('click', () => extractRegex(false));
   $('regex-extract-dedupe').addEventListener('click', () => extractRegex(true));
-  $('regex-sample').addEventListener('click', () => {
-    const preset = REGEX_PRESETS[2];
-    $('regex-pattern').value = presetPattern(preset, state.lang);
-    $('regex-input').value = presetSample(preset, state.lang);
-    state.regexFlags = preset.flags;
-    syncFlagButtons();
-    runRegex();
-    extractRegex(false);
-    revealResult('regex-output-panel');
-  });
   $('regex-clear').addEventListener('click', () => {
     $('regex-pattern').value = '';
     $('regex-input').value = '';
@@ -872,11 +910,6 @@ function bind() {
   $('text-camel').addEventListener('click', () => applyText(convertCase($('text-input').value, 'camel')));
   $('text-snake').addEventListener('click', () => applyText(convertCase($('text-input').value, 'snake')));
   $('text-kebab').addEventListener('click', () => applyText(convertCase($('text-input').value, 'kebab')));
-  $('text-sample').addEventListener('click', () => {
-    $('text-input').value = samples().text;
-    applyText(dedupeLines(samples().text));
-    revealResult('text-output-panel');
-  });
   $('text-clear').addEventListener('click', () => {
     $('text-input').value = '';
     $('text-output').value = '';
@@ -942,11 +975,6 @@ function bind() {
     setStatus($('codec-status'), t('rebuildUrl'), 'ok');
     syncResultCtas();
   });
-  $('codec-sample').addEventListener('click', () => {
-    $('codec-input').value = samples().codec;
-    $('codec-parse').click();
-    revealResult('codec-output-panel');
-  });
   $('codec-clear').addEventListener('click', () => {
     $('codec-input').value = '';
     $('codec-output').value = '';
@@ -979,13 +1007,6 @@ function bind() {
   $('diff-pretty').addEventListener('change', renderDiff);
   $('diff-left').addEventListener('input', renderDiff);
   $('diff-right').addEventListener('input', renderDiff);
-  $('diff-sample').addEventListener('click', () => {
-    $('diff-left').value = samples().diffLeft;
-    $('diff-right').value = samples().diffRight;
-    $('diff-pretty').checked = true;
-    renderDiff();
-    revealResult('diff-output-panel');
-  });
   $('diff-clear').addEventListener('click', () => {
     $('diff-left').value = '';
     $('diff-right').value = '';
@@ -994,11 +1015,6 @@ function bind() {
 
   $('jwt-decode').addEventListener('click', runJwt);
   $('jwt-input').addEventListener('input', runJwt);
-  $('jwt-sample').addEventListener('click', () => {
-    $('jwt-input').value = samples().jwt;
-    runJwt();
-    revealResult('jwt-output-panel');
-  });
   $('jwt-clear').addEventListener('click', () => {
     $('jwt-input').value = '';
     runJwt();
@@ -1016,11 +1032,6 @@ function bind() {
       $('cron-expr').value = buildCronExpression(readCronBuilder());
       runCron();
     });
-  });
-  $('cron-sample').addEventListener('click', () => {
-    $('cron-expr').value = samples().cron;
-    runCron();
-    revealResult('cron-output-panel');
   });
   $('cron-clear').addEventListener('click', () => {
     $('cron-expr').value = '';
@@ -1055,7 +1066,10 @@ function init() {
     runCron();
   }
   syncResultCtas();
+  syncHeaderOffset();
+  window.addEventListener('resize', syncHeaderOffset);
   document.documentElement.classList.add('app-ready');
+  document.documentElement.classList.add('i18n-ready');
 }
 
 init();

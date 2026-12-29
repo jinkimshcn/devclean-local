@@ -34,4 +34,5 @@ window.DEVCLEAN_I18N={"ko":{"htmlLang":"ko","title":"DevClean Local · JSON CSV 
   if (paid) paid.setAttribute('href', pack.paid);
   if (free) free.setAttribute('href', pack.free);
   if (footer) footer.setAttribute('href', pack.footer);
+  document.documentElement.classList.add('i18n-ready');
 })();

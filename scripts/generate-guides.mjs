@@ -266,6 +266,7 @@ function renderBootI18n() {
   if (paid) paid.setAttribute('href', pack.paid);
   if (free) free.setAttribute('href', pack.free);
   if (footer) footer.setAttribute('href', pack.footer);
+  document.documentElement.classList.add('i18n-ready');
 })();
 `
   );

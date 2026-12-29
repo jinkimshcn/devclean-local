@@ -28,19 +28,19 @@ if (!/Paste, clean, and convert/i.test(heroTitle)) {
 await page.click('#hero-try');
 await page.waitForFunction(() => document.getElementById('json-output').value.includes('Jin'));
 await page.click('#json-clear');
-await page.click('#json-sample');
+await page.click('#hero-try');
 await page.waitForFunction(() => document.getElementById('json-output').value.includes('Jin'));
 await page.click('#json-csv');
 await page.waitForFunction(() => document.getElementById('json-output').value.includes('name,city'));
 
 await page.click('[data-tab="regex"]');
-await page.click('#regex-sample');
+await page.click('#hero-try');
 await page.waitForFunction(() => document.getElementById('regex-highlight').innerText.includes('010-1234-5678'));
 await page.click('#regex-extract-dedupe');
 await page.waitForFunction(() => document.getElementById('regex-output').value.includes('010-1234-5678'));
 
 await page.click('[data-tab="text"]');
-await page.click('#text-sample');
+await page.click('#hero-try');
 await page.waitForFunction(() => document.getElementById('text-output').value.includes('Seoul'));
 await page.click('#text-dedupe');
 await page.waitForFunction(() => document.getElementById('text-output').value.includes('Seoul'));
@@ -58,7 +58,7 @@ await page.click('#codec-unix-go');
 await page.waitForFunction(() => document.getElementById('time-kst').textContent.includes('09:00:00'));
 
 await page.click('[data-tab="diff"]');
-await page.click('#diff-sample');
+await page.click('#hero-try');
 await page.waitForFunction(() => Number(document.getElementById('diff-added').textContent) >= 1);
 
 await page.click('#lang-btn');
@@ -69,7 +69,7 @@ if (!url.includes('lang=ko') || !url.includes('tab=diff')) {
 }
 
 await page.click('[data-tab="jwt"]');
-await page.click('#jwt-sample');
+await page.click('#hero-try');
 await page.waitForFunction(() => document.getElementById('jwt-payload').value.includes('김진'));
 const jwtBadge = await page.locator('#jwt-badge').textContent();
 if (!jwtBadge || !/Valid|Expired|유효|만료/.test(jwtBadge)) {
@@ -77,7 +77,7 @@ if (!jwtBadge || !/Valid|Expired|유효|만료/.test(jwtBadge)) {
 }
 
 await page.click('[data-tab="cron"]');
-await page.click('#cron-sample');
+await page.click('#hero-try');
 await page.waitForFunction(() => document.getElementById('cron-runs').querySelectorAll('tbody tr').length === 5);
 const cronExplain = await page.locator('#cron-explain-text').textContent();
 if (!cronExplain) errors.push('Cron explanation missing');
@@ -182,21 +182,22 @@ if (!(await page.locator('#json-output').isVisible())) {
   errors.push('JSON output missing after mobile try-example');
 }
 
+const tryCount = await page.locator('[data-i18n="tryExample"]').count();
+if (tryCount !== 1) errors.push(`Expected 1 try-example button, found ${tryCount}`);
+const mobileHeader = await page.locator('.topbar').evaluate((el) => {
+  const rect = el.getBoundingClientRect();
+  return { height: rect.height, position: getComputedStyle(el).position };
+});
+if (mobileHeader.height > 80) errors.push(`Mobile header height ${mobileHeader.height} exceeds 80px`);
+if (mobileHeader.position !== 'sticky') errors.push(`Mobile header position ${mobileHeader.position}`);
+
 const hangul = /[\uAC00-\uD7A3\u3131-\u318E]/;
 await page.setViewportSize({ width: 1280, height: 800 });
 await page.goto(`${base}?tab=json&lang=en`, { waitUntil: 'networkidle' });
-const exampleClicks = [
-  ['json', '#hero-try'],
-  ['regex', '#regex-sample'],
-  ['text', '#text-sample'],
-  ['codec', '#codec-sample'],
-  ['diff', '#diff-sample'],
-  ['jwt', '#jwt-sample'],
-  ['cron', '#cron-sample']
-];
-for (const [tab, selector] of exampleClicks) {
+const exampleTabs = ['json', 'regex', 'text', 'codec', 'diff', 'jwt', 'cron'];
+for (const tab of exampleTabs) {
   if (tab !== 'json') await page.click(`[data-tab="${tab}"]`);
-  await page.click(selector);
+  await page.click('#hero-try');
   await page.waitForTimeout(150);
   const visible = await page.evaluate(() => document.body.innerText);
   if (hangul.test(visible)) {
@@ -204,6 +205,8 @@ for (const [tab, selector] of exampleClicks) {
     errors.push(`EN mode Hangul after ${tab} example: ${hit && hit[0]}`);
   }
 }
+const desktopTryCount = await page.locator('[data-i18n="tryExample"]').count();
+if (desktopTryCount !== 1) errors.push(`Expected 1 desktop try-example button, found ${desktopTryCount}`);
 
 await browser.close();
 

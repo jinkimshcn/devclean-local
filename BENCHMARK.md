@@ -73,21 +73,22 @@ Picked for search familiarity and overlapping jobs (regex testing, JSON format/v
 
 - EN samples and labels now contain no Hangul; KR samples stay Korean.
 - Copy/download/convert sit in the output panel, and results scroll into view on mobile.
-- Only the hero try-example button is the filled primary CTA.
 - Duplicate brand kicker under the header was removed.
 - Korean copy uses `word-break: keep-all`.
-- Mobile JSON actions stay on one row.
+- Header privacy badge plus three trust chips; no extra hero privacy lines.
+- One **Try an example** button loads and runs the sample for the current tab.
+- Mobile header is two lines and stays within 80px; result panels use `scroll-margin-top` for the sticky header.
+- CLS stays at or under 0.02 in the measured desktop and mobile KR/EN scenarios.
 
 ## What this change set does
 
 Mapped to the gaps above:
 
 - Benefit `h1` + shorter subhead, with a reserved hero height to protect CLS.
-- Hero **Try an example** button that loads the JSON sample and pretty-prints immediately.
-- Sample controls relabeled to the same try-example language and moved next to the input.
+- One hero **Try an example** button that loads the current tab sample and runs it immediately.
 - Text sample now writes a cleaned result; regex sample also fills the extract list.
 - JSON input/output moved above conversion settings.
-- Mobile header reduced to brand + language, with the privacy badge on the next line; tabs scroll horizontally instead of wrapping into three rows.
+- Mobile header reduced to brand + language, with the privacy badge on the next line and a total height of 80px or less; tabs scroll horizontally instead of wrapping into three rows.
 - Result/empty/error status styled as a distinct status line; output pane contrast increased.
 - Trust chips under the hero: local processing, no signup, no upload. No new Gumroad CTAs.
 

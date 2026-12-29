@@ -107,7 +107,7 @@ for (const testCase of cases) {
 
   const problems = [];
   if (status !== 200) problems.push(`HTTP ${status}`);
-  if (cls >= 0.05) problems.push(`CLS ${cls}`);
+  if (cls > 0.02) problems.push(`CLS ${cls}`);
   if (consoleErrors.length) problems.push(`console: ${consoleErrors.join(' | ')}`);
   if (external.length) problems.push(`external: ${external.join(', ')}`);
   if (cookies.length) problems.push(`cookies: ${cookies.length}`);
