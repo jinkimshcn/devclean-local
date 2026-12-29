@@ -68,3 +68,15 @@ test('mobile header stays compact and result panels clear the sticky bar', () =>
   assert.match(css, /scroll-margin-top:\s*calc\(var\(--header-h\)/);
   assert.match(main, /syncHeaderOffset/);
 });
+
+test('JSON input and output columns align at the top', () => {
+  assert.match(css, /\.grid-2\s*\{[^}]*align-items:\s*start/s);
+  assert.match(css, /\.field\s*\{[^}]*align-content:\s*start/s);
+});
+
+test('privacy badge copy stays short in both languages', () => {
+  assert.equal(STRINGS.ko.privacyBadge, '로컬 처리 · 서버 전송 없음');
+  assert.equal(STRINGS.en.privacyBadge, 'Local only · stays on device');
+  assert.ok(STRINGS.ko.privacyBadge.length <= 18);
+  assert.ok(STRINGS.en.privacyBadge.length <= 28);
+});
