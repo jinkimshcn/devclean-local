@@ -77,6 +77,17 @@ test('homepage compresses Gumroad CTAs to one paid and one free result pair', ()
   assert.equal(html.includes('utm_campaign=json_paid'), false);
 });
 
+test('homepage first screen has a benefit headline and try-example action', () => {
+  assert.match(html, /id="hero-try"/);
+  assert.match(html, /data-i18n="heroTitle"/);
+  assert.match(html, /data-i18n="tryExample"/);
+  assert.match(html, /예시로 체험/);
+  assert.equal(STRINGS.ko.tryExample, '예시로 체험');
+  assert.equal(STRINGS.en.tryExample, 'Try an example');
+  assert.equal(STRINGS.ko.heroTitle.endsWith('.'), false);
+  assert.equal(STRINGS.en.heroTitle.endsWith('.'), false);
+});
+
 test('homepage includes CSP, referrer policy, skip target, and live regions', () => {
   assert.match(html, /http-equiv="Content-Security-Policy"/);
   assert.match(html, /connect-src 'none'/);

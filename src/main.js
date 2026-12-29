@@ -252,6 +252,7 @@ function setTab(tab) {
   });
   document.querySelector(`.tab[data-tab="${state.tab}"]`)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
   persistUrl();
+  syncResultCtas();
 }
 
 function setLang(lang) {
@@ -743,9 +744,18 @@ function bind() {
   $('json-csv').addEventListener('click', () => runJson('csv'));
   $('json-md').addEventListener('click', () => runJson('markdown'));
   $('json-from-csv').addEventListener('click', () => runJson('csv-to-json'));
-  $('json-sample').addEventListener('click', () => {
+  const loadJsonExample = () => {
     $('json-input').value = SAMPLES.json;
     runJson('pretty');
+  };
+  $('json-sample').addEventListener('click', () => {
+    loadJsonExample();
+    $('json-output').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  $('hero-try').addEventListener('click', () => {
+    setTab('json');
+    loadJsonExample();
+    $('json-output').scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   $('json-clear').addEventListener('click', () => {
     $('json-input').value = '';
@@ -784,6 +794,7 @@ function bind() {
     state.regexFlags = preset.flags;
     syncFlagButtons();
     runRegex();
+    extractRegex(false);
   });
   $('regex-clear').addEventListener('click', () => {
     $('regex-pattern').value = '';
@@ -823,9 +834,7 @@ function bind() {
   $('text-kebab').addEventListener('click', () => applyText(convertCase($('text-input').value, 'kebab')));
   $('text-sample').addEventListener('click', () => {
     $('text-input').value = SAMPLES.text;
-    $('text-output').value = '';
-    refreshTextStats();
-    syncResultCtas();
+    applyText(dedupeLines(SAMPLES.text));
   });
   $('text-clear').addEventListener('click', () => {
     $('text-input').value = '';
@@ -904,7 +913,7 @@ function bind() {
     $('time-utc').textContent = '—';
     $('time-kst').textContent = '—';
     $('time-unix').textContent = '—';
-    setStatus($('codec-status'), '', 'empty');
+    setStatus($('codec-status'), t('emptyOutput'), 'empty');
     syncResultCtas();
   });
   $('codec-copy').addEventListener('click', async () => {

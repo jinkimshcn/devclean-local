@@ -18,6 +18,16 @@ await page.goto(`${base}?tab=json&lang=en`, { waitUntil: 'networkidle' });
 if (await page.locator('#result-cta').isVisible()) {
   errors.push('Result CTA should stay hidden until a result exists');
 }
+if (!(await page.locator('#hero-try').isVisible())) {
+  errors.push('Hero try-example button missing on first screen');
+}
+const heroTitle = (await page.locator('h1').textContent()) || '';
+if (!/Paste, clean, and convert/i.test(heroTitle)) {
+  errors.push(`EN benefit headline missing: ${heroTitle}`);
+}
+await page.click('#hero-try');
+await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
+await page.click('#json-clear');
 await page.click('#json-sample');
 await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
 await page.click('#json-csv');
@@ -31,6 +41,7 @@ await page.waitForFunction(() => document.getElementById('regex-output').value.i
 
 await page.click('[data-tab="text"]');
 await page.click('#text-sample');
+await page.waitForFunction(() => document.getElementById('text-output').value.includes('서울'));
 await page.click('#text-dedupe');
 await page.waitForFunction(() => document.getElementById('text-output').value.includes('서울'));
 
@@ -162,6 +173,14 @@ await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${base}?tab=json&lang=en`, { waitUntil: 'networkidle' });
 const mobileVisible = await page.isVisible('#panel-json');
 if (!mobileVisible) errors.push('JSON panel not visible on mobile viewport');
+if (!(await page.locator('#hero-try').isVisible())) {
+  errors.push('Hero try-example button not visible on mobile first screen');
+}
+await page.click('#hero-try');
+await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
+if (!(await page.locator('#json-output').isVisible())) {
+  errors.push('JSON output missing after mobile try-example');
+}
 
 await browser.close();
 

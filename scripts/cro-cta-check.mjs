@@ -67,7 +67,7 @@ for (const testCase of cases) {
     ? { paid: EN_PAID, free: EN_FREE, footer: EN_FOOTER, copy: 'paid toolkit' }
     : { paid: KR_PAID, free: KR_FREE, footer: KR_FOOTER, copy: '유료 툴킷' };
 
-  await page.click('#json-sample');
+  await page.click('#hero-try');
   await page.waitForFunction(() => document.getElementById('json-output').value.length > 0);
   const ctaVisible = await page.locator('#result-cta').isVisible();
 
