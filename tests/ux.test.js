@@ -20,7 +20,22 @@ test('hero try-example loads the JSON sample and pretty-prints', () => {
 });
 
 test('text sample writes a cleaned result in one click', () => {
-  assert.match(main, /applyText\(dedupeLines\(SAMPLES\.text\)\)/);
+  assert.match(main, /applyText\(dedupeLines\(samples\(\)\.text\)\)/);
+});
+
+test('workspace try-example is not a filled primary button', () => {
+  assert.match(html, /id="json-sample"[^>]*class="btn btn-example"|class="btn btn-example"[^>]*id="json-sample"/);
+  assert.equal(html.includes('id="json-sample"') && html.includes('btn-primary btn-example'), false);
+  assert.match(html, /id="hero-try"/);
+  assert.equal(html.includes('hero-kicker'), false);
+});
+
+test('English UI strings contain no Hangul', () => {
+  const hangul = /[\uAC00-\uD7A3\u3131-\u318E]/;
+  for (const [key, value] of Object.entries(STRINGS.en)) {
+    if (typeof value !== 'string') continue;
+    assert.equal(hangul.test(value), false, `en.${key} contains Hangul`);
+  }
 });
 
 test('regex sample fills the extract list', () => {

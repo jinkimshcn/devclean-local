@@ -26,10 +26,10 @@ if (!/Paste, clean, and convert/i.test(heroTitle)) {
   errors.push(`EN benefit headline missing: ${heroTitle}`);
 }
 await page.click('#hero-try');
-await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
+await page.waitForFunction(() => document.getElementById('json-output').value.includes('Jin'));
 await page.click('#json-clear');
 await page.click('#json-sample');
-await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
+await page.waitForFunction(() => document.getElementById('json-output').value.includes('Jin'));
 await page.click('#json-csv');
 await page.waitForFunction(() => document.getElementById('json-output').value.includes('name,city'));
 
@@ -41,9 +41,9 @@ await page.waitForFunction(() => document.getElementById('regex-output').value.i
 
 await page.click('[data-tab="text"]');
 await page.click('#text-sample');
-await page.waitForFunction(() => document.getElementById('text-output').value.includes('서울'));
+await page.waitForFunction(() => document.getElementById('text-output').value.includes('Seoul'));
 await page.click('#text-dedupe');
-await page.waitForFunction(() => document.getElementById('text-output').value.includes('서울'));
+await page.waitForFunction(() => document.getElementById('text-output').value.includes('Seoul'));
 
 await page.click('[data-tab="codec"]');
 await page.fill('#codec-input', '안녕하세요');
@@ -177,9 +177,32 @@ if (!(await page.locator('#hero-try').isVisible())) {
   errors.push('Hero try-example button not visible on mobile first screen');
 }
 await page.click('#hero-try');
-await page.waitForFunction(() => document.getElementById('json-output').value.includes('김진'));
+await page.waitForFunction(() => document.getElementById('json-output').value.includes('Jin'));
 if (!(await page.locator('#json-output').isVisible())) {
   errors.push('JSON output missing after mobile try-example');
+}
+
+const hangul = /[\uAC00-\uD7A3\u3131-\u318E]/;
+await page.setViewportSize({ width: 1280, height: 800 });
+await page.goto(`${base}?tab=json&lang=en`, { waitUntil: 'networkidle' });
+const exampleClicks = [
+  ['json', '#hero-try'],
+  ['regex', '#regex-sample'],
+  ['text', '#text-sample'],
+  ['codec', '#codec-sample'],
+  ['diff', '#diff-sample'],
+  ['jwt', '#jwt-sample'],
+  ['cron', '#cron-sample']
+];
+for (const [tab, selector] of exampleClicks) {
+  if (tab !== 'json') await page.click(`[data-tab="${tab}"]`);
+  await page.click(selector);
+  await page.waitForTimeout(150);
+  const visible = await page.evaluate(() => document.body.innerText);
+  if (hangul.test(visible)) {
+    const hit = visible.match(hangul);
+    errors.push(`EN mode Hangul after ${tab} example: ${hit && hit[0]}`);
+  }
 }
 
 await browser.close();

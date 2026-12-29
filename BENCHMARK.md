@@ -69,6 +69,15 @@ Picked for search familiarity and overlapping jobs (regex testing, JSON format/v
 6. Make empty, success, and error states easier to scan next to the output.
 7. Keep the local-only badge, no-signup path, CSP, Gumroad mapping, and language behavior unchanged.
 
+## QA follow-up
+
+- EN samples and labels now contain no Hangul; KR samples stay Korean.
+- Copy/download/convert sit in the output panel, and results scroll into view on mobile.
+- Only the hero try-example button is the filled primary CTA.
+- Duplicate brand kicker under the header was removed.
+- Korean copy uses `word-break: keep-all`.
+- Mobile JSON actions stay on one row.
+
 ## What this change set does
 
 Mapped to the gaps above:

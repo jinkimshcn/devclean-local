@@ -34,12 +34,12 @@
       html[data-boot-tab="regex"] #panel-json,html[data-boot-tab="text"] #panel-json,html[data-boot-tab="codec"] #panel-json,html[data-boot-tab="diff"] #panel-json,html[data-boot-tab="jwt"] #panel-json,html[data-boot-tab="cron"] #panel-json{display:none}
       html[data-boot-tab="regex"] #panel-regex,html[data-boot-tab="text"] #panel-text,html[data-boot-tab="codec"] #panel-codec,html[data-boot-tab="diff"] #panel-diff,html[data-boot-tab="jwt"] #panel-jwt,html[data-boot-tab="cron"] #panel-cron{display:block}
       #tool{min-height:540px}
-      .hero{min-height:196px}
+      .hero{min-height:168px}
       .hero p{min-height:48px}
       .hero-actions{min-height:48px}
       .trust-row{min-height:28px}
       .lang-btn{min-width:76px}
-      @media (max-width:860px){#tool{min-height:920px}.tabs{min-height:52px}.hero{min-height:188px}.hero-kicker{display:none}}
+      @media (max-width:860px){#tool{min-height:920px}.tabs{min-height:52px}.hero{min-height:168px}}
     </style>
     <script type="application/ld+json">
       {
@@ -87,7 +87,6 @@
 
     <main class="wrap">
       <section class="hero">
-        <p class="hero-kicker" data-i18n="brand">DevClean Local</p>
         <h1 data-i18n="heroTitle">붙여 넣고 이 기기에서 바로 정리하세요</h1>
         <p data-i18n="tagline">JSON 검증, 정규식, 목록 정리, 인코딩, Diff, JWT, Cron을 서버 없이 처리합니다</p>
         <div class="hero-actions">
@@ -114,7 +113,7 @@
         <article class="panel active" id="panel-json" data-panel="json">
           <p class="lead" data-i18n="jsonLead">JSON을 검증·정렬하고 배열을 CSV 또는 Markdown 표로 바꿉니다. CSV는 JSON으로 되돌립니다</p>
           <div class="toolbar toolbar-primary">
-            <button type="button" class="btn btn-primary btn-example" id="json-sample" data-i18n="tryExample">예시로 체험</button>
+            <button type="button" class="btn btn-example" id="json-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="json-pretty" data-i18n="pretty">정렬</button>
             <button type="button" class="btn" id="json-clear" data-i18n="clear">비우기</button>
           </div>
@@ -123,20 +122,22 @@
               <span data-i18n="input">입력</span>
               <textarea id="json-input" data-i18n-placeholder="placeholderJson" spellcheck="false"></textarea>
             </label>
-            <label class="field" for="json-output">
-              <span data-i18n="output">출력</span>
-              <textarea id="json-output" readonly spellcheck="false"></textarea>
-            </label>
-          </div>
-          <p class="empty status-line" id="json-status" data-i18n="emptyOutput">붙여 넣거나 예시로 체험하면 결과가 여기에 표시됩니다</p>
-          <div class="toolbar">
-            <button type="button" class="btn" id="json-minify" data-i18n="minify">압축</button>
-            <button type="button" class="btn" id="json-validate" data-i18n="validate">검증</button>
-            <button type="button" class="btn" id="json-csv" data-i18n="toCsv">CSV로</button>
-            <button type="button" class="btn" id="json-md" data-i18n="toMarkdown">Markdown 표로</button>
-            <button type="button" class="btn" id="json-from-csv" data-i18n="csvToJson">CSV → JSON</button>
-            <button type="button" class="btn" id="json-copy" data-i18n="copy">복사</button>
-            <button type="button" class="btn" id="json-download" data-i18n="download">받기</button>
+            <div class="output-panel" id="json-output-panel">
+              <label class="field" for="json-output">
+                <span data-i18n="output">출력</span>
+                <textarea id="json-output" readonly spellcheck="false"></textarea>
+              </label>
+              <p class="empty status-line" id="json-status" data-i18n="emptyOutput">붙여 넣거나 예시로 체험하면 결과가 여기에 표시됩니다</p>
+              <div class="toolbar output-actions">
+                <button type="button" class="btn" id="json-copy" data-i18n="copy">복사</button>
+                <button type="button" class="btn" id="json-download" data-i18n="download">받기</button>
+                <button type="button" class="btn" id="json-minify" data-i18n="minify">압축</button>
+                <button type="button" class="btn" id="json-validate" data-i18n="validate">검증</button>
+                <button type="button" class="btn" id="json-csv" data-i18n="toCsv">CSV로</button>
+                <button type="button" class="btn" id="json-md" data-i18n="toMarkdown">Markdown 표로</button>
+                <button type="button" class="btn" id="json-from-csv" data-i18n="csvToJson">CSV → JSON</button>
+              </div>
+            </div>
           </div>
           <div class="row json-options">
             <label class="field" for="json-delim">
@@ -207,13 +208,15 @@
               <tbody></tbody>
             </table>
           </div>
-          <label class="field" for="regex-output">
-            <span data-i18n="output">출력</span>
-            <textarea id="regex-output" readonly spellcheck="false"></textarea>
-          </label>
-          <div class="toolbar">
-            <button type="button" class="btn" id="regex-copy" data-i18n="copy">복사</button>
-            <button type="button" class="btn" id="regex-download" data-i18n="download">받기</button>
+          <div class="output-panel" id="regex-output-panel">
+            <label class="field" for="regex-output">
+              <span data-i18n="output">출력</span>
+              <textarea id="regex-output" readonly spellcheck="false"></textarea>
+            </label>
+            <div class="toolbar output-actions">
+              <button type="button" class="btn" id="regex-copy" data-i18n="copy">복사</button>
+              <button type="button" class="btn" id="regex-download" data-i18n="download">받기</button>
+            </div>
           </div>
         </article>
 
@@ -263,15 +266,17 @@
               <span data-i18n="input">입력</span>
               <textarea id="text-input" data-i18n-placeholder="placeholderText" spellcheck="false"></textarea>
             </label>
-            <label class="field" for="text-output">
-              <span data-i18n="output">출력</span>
-              <textarea id="text-output" spellcheck="false"></textarea>
-            </label>
-          </div>
-          <div class="toolbar">
-            <button type="button" class="btn" id="text-copy" data-i18n="copy">복사</button>
-            <button type="button" class="btn" id="text-download" data-i18n="download">받기</button>
-            <button type="button" class="btn" id="text-use-output" data-i18n="useAsInput">입력으로 사용</button>
+            <div class="output-panel" id="text-output-panel">
+              <label class="field" for="text-output">
+                <span data-i18n="output">출력</span>
+                <textarea id="text-output" spellcheck="false"></textarea>
+              </label>
+              <div class="toolbar output-actions">
+                <button type="button" class="btn" id="text-copy" data-i18n="copy">복사</button>
+                <button type="button" class="btn" id="text-download" data-i18n="download">받기</button>
+                <button type="button" class="btn" id="text-use-output" data-i18n="useAsInput">입력으로 사용</button>
+              </div>
+            </div>
           </div>
         </article>
 
@@ -294,11 +299,17 @@
             <button type="button" class="btn btn-example" id="codec-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="codec-clear" data-i18n="clear">비우기</button>
           </div>
-          <label class="field" for="codec-output">
-            <span data-i18n="output">출력</span>
-            <textarea id="codec-output" spellcheck="false"></textarea>
-          </label>
-          <p class="empty status-line" id="codec-status" data-i18n="emptyOutput">붙여 넣거나 예시로 체험하면 결과가 여기에 표시됩니다</p>
+          <div class="output-panel" id="codec-output-panel">
+            <label class="field" for="codec-output">
+              <span data-i18n="output">출력</span>
+              <textarea id="codec-output" spellcheck="false"></textarea>
+            </label>
+            <p class="empty status-line" id="codec-status" data-i18n="emptyOutput">붙여 넣거나 예시로 체험하면 결과가 여기에 표시됩니다</p>
+            <div class="toolbar output-actions">
+              <button type="button" class="btn" id="codec-copy" data-i18n="copy">복사</button>
+              <button type="button" class="btn" id="codec-download" data-i18n="download">받기</button>
+            </div>
+          </div>
           <h2 data-i18n="queryTable">쿼리 파라미터</h2>
           <div class="table-wrap">
             <table class="param-table" id="codec-params">
@@ -314,8 +325,6 @@
           <div class="toolbar">
             <button type="button" class="btn" id="codec-add-param" data-i18n="addParam">행 추가</button>
             <button type="button" class="btn" id="codec-rebuild" data-i18n="rebuildUrl">URL 다시 만들기</button>
-            <button type="button" class="btn" id="codec-copy" data-i18n="copy">복사</button>
-            <button type="button" class="btn" id="codec-download" data-i18n="download">받기</button>
           </div>
           <div class="grid-2">
             <label class="field" for="codec-unix">
@@ -377,7 +386,9 @@
             <div class="stat"><span class="stat-label" data-i18n="unchanged">동일</span><strong id="diff-unchanged">0</strong></div>
             <div class="stat"><span class="stat-label" data-i18n="diffStatus">상태</span><strong id="diff-state">—</strong></div>
           </div>
-          <div class="diff-view" id="diff-view"></div>
+          <div class="output-panel" id="diff-output-panel">
+            <div class="diff-view" id="diff-view"></div>
+          </div>
         </article>
 
         <article class="panel" id="panel-jwt" data-panel="jwt">
@@ -395,15 +406,20 @@
             <span class="jwt-badge" id="jwt-badge" data-status="empty">—</span>
           </div>
           <p class="empty status-line" id="jwt-status" data-i18n="emptyJwt">토큰을 붙여 넣으면 헤더와 페이로드가 여기에 표시됩니다</p>
-          <div class="grid-2">
-            <label class="field" for="jwt-header">
-              <span data-i18n="jwtHeader">헤더</span>
-              <textarea id="jwt-header" readonly spellcheck="false"></textarea>
-            </label>
-            <label class="field" for="jwt-payload">
-              <span data-i18n="jwtPayload">페이로드</span>
-              <textarea id="jwt-payload" readonly spellcheck="false"></textarea>
-            </label>
+          <div class="output-panel" id="jwt-output-panel">
+            <div class="grid-2">
+              <label class="field" for="jwt-header">
+                <span data-i18n="jwtHeader">헤더</span>
+                <textarea id="jwt-header" readonly spellcheck="false"></textarea>
+              </label>
+              <label class="field" for="jwt-payload">
+                <span data-i18n="jwtPayload">페이로드</span>
+                <textarea id="jwt-payload" readonly spellcheck="false"></textarea>
+              </label>
+            </div>
+            <div class="toolbar output-actions">
+              <button type="button" class="btn" id="jwt-copy" data-i18n="copy">복사</button>
+            </div>
           </div>
           <label class="field" for="jwt-signature">
             <span data-i18n="jwtSignature">서명</span>
@@ -422,9 +438,6 @@
               </thead>
               <tbody></tbody>
             </table>
-          </div>
-          <div class="toolbar">
-            <button type="button" class="btn" id="jwt-copy" data-i18n="copy">복사</button>
           </div>
         </article>
 
@@ -516,8 +529,8 @@
             <button type="button" class="btn btn-primary" id="cron-run" data-i18n="cronExplain">설명</button>
             <button type="button" class="btn btn-example" id="cron-sample" data-i18n="tryExample">예시로 체험</button>
             <button type="button" class="btn" id="cron-clear" data-i18n="clear">비우기</button>
-            <button type="button" class="btn" id="cron-copy" data-i18n="copy">복사</button>
           </div>
+          <div class="output-panel" id="cron-output-panel">
           <p class="empty status-line" id="cron-status"></p>
           <h2 data-i18n="cronExplain">설명</h2>
           <p class="cron-explain" id="cron-explain-text"></p>
@@ -533,6 +546,10 @@
               </thead>
               <tbody></tbody>
             </table>
+          </div>
+            <div class="toolbar output-actions">
+              <button type="button" class="btn" id="cron-copy" data-i18n="copy">복사</button>
+            </div>
           </div>
         </article>
 

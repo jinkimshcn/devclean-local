@@ -20,6 +20,12 @@
 
 * { box-sizing: border-box; }
 
+html[lang="ko"],
+html[lang="ko"] body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -158,21 +164,15 @@ button, input, select, textarea {
 .btn-primary:hover { border-color: #ffd2b8; }
 
 .btn-example {
-  border-color: #a34716;
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .hero {
-  padding: 22px 0 6px;
-  min-height: 196px;
-}
-
-.hero-kicker {
-  margin: 0 0 6px;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  padding: 18px 0 6px;
+  min-height: 168px;
 }
 
 .hero h1 {
@@ -304,7 +304,7 @@ select, textarea, input[type="text"], input[type="search"] {
 select { height: 42px; }
 
 textarea {
-  min-height: 180px;
+  min-height: 128px;
   resize: vertical;
   font-family: var(--mono);
   font-size: 13px;
@@ -325,6 +325,13 @@ textarea.invalid { border-color: var(--danger); }
 .toolbar { margin: 12px 0; }
 
 .toolbar-primary { margin-top: 0; }
+
+.output-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.output-actions { margin: 0; }
 
 .json-options { margin-top: 4px; }
 
@@ -802,16 +809,24 @@ th {
     order: 3;
     white-space: normal;
   }
-  .hero { padding-top: 12px; min-height: 188px; }
-  .hero-kicker { display: none; }
+  .hero { padding-top: 12px; min-height: 168px; }
   .hero p { min-height: 40px; }
   .hero-actions { margin-top: 10px; }
   .lead { margin-bottom: 10px; }
   .panel { padding: 12px; }
+  .toolbar-primary {
+    flex-wrap: nowrap;
+  }
+  .toolbar-primary .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 13px;
+  }
   .diff-row.side { grid-template-columns: 36px minmax(0, 1fr) 36px minmax(0, 1fr); }
   .workspace,
   #tool { min-height: 920px; }
-  .hero { min-height: 228px; }
   .tabs {
     flex-wrap: nowrap;
     overflow-x: auto;

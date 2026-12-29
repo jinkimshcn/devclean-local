@@ -3,39 +3,54 @@ export const REGEX_PRESETS = [
     id: 'email',
     pattern: '[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}',
     flags: 'gi',
-    sample: 'Contact ops@example.com or 한글메일 아님, backup@team.co.kr'
+    sample: 'Contact ops@example.com or 한글메일 아님, backup@team.co.kr',
+    sampleEn: 'Contact ops@example.com or backup@team.co.kr'
   },
   {
     id: 'url',
     pattern: 'https?:\\/\\/[^\\s/$.?#].[^\\s]*',
     flags: 'gi',
-    sample: 'Docs: https://example.com/path?q=한글 and http://localhost:4174/?tab=regex'
+    sample: 'Docs: https://example.com/path?q=한글 and http://localhost:4174/?tab=regex',
+    sampleEn: 'Docs: https://example.com/path?q=hello and http://localhost:4174/?tab=regex'
   },
   {
     id: 'kr-phone',
     pattern: '(?:\\+82[-\\s]?|0)(?:1[0-9]|2|[3-6][1-5]|70)[-\\s]?\\d{3,4}[-\\s]?\\d{4}',
     flags: 'g',
-    sample: '서울 02-123-4567 / 휴대폰 010-1234-5678 / +82 10-9876-5432'
+    sample: '서울 02-123-4567 / 휴대폰 010-1234-5678 / +82 10-9876-5432',
+    sampleEn: 'Office 02-123-4567 / Mobile 010-1234-5678 / +82 10-9876-5432'
   },
   {
     id: 'iso-date',
     pattern: '\\d{4}-\\d{2}-\\d{2}(?:[T ]\\d{2}:\\d{2}(?::\\d{2})?(?:\\.\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?)?',
     flags: 'g',
-    sample: 'Created 2026-12-24, shipped 2026-12-24T09:30:00+09:00, due 2026-01-01'
+    sample: 'Created 2026-12-24, shipped 2026-12-24T09:30:00+09:00, due 2026-01-01',
+    sampleEn: 'Created 2026-12-24, shipped 2026-12-24T09:30:00+09:00, due 2026-01-01'
   },
   {
     id: 'money',
     pattern: '(?:₩|\\$|USD\\s?|KRW\\s?)\\s?\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?|\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?\\s?(?:원|USD|KRW)',
+    patternEn: '(?:₩|\\$|USD\\s?|KRW\\s?)\\s?\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?|\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?\\s?(?:USD|KRW)',
     flags: 'gi',
-    sample: 'Invoice ₩1,250,000 / $19.90 / 3500원 / KRW 12,000 / USD 8.5'
+    sample: 'Invoice ₩1,250,000 / $19.90 / 3500원 / KRW 12,000 / USD 8.5',
+    sampleEn: 'Invoice $19.90 / KRW 12,000 / USD 8.5'
   },
   {
     id: 'csv-quotes',
     pattern: '"(?:[^"]|"")*"',
     flags: 'g',
-    sample: 'id,name,note\n1,"Kim, Jin","said ""hello"""\n2,plain,ok'
+    sample: 'id,name,note\n1,"Kim, Jin","said ""hello"""\n2,plain,ok',
+    sampleEn: 'id,name,note\n1,"Kim, Jin","said ""hello"""\n2,plain,ok'
   }
 ];
+
+export function presetPattern(preset, lang) {
+  return lang === 'en' && preset.patternEn ? preset.patternEn : preset.pattern;
+}
+
+export function presetSample(preset, lang) {
+  return lang === 'en' && preset.sampleEn ? preset.sampleEn : preset.sample;
+}
 
 const ALLOWED_FLAGS = new Set(['g', 'i', 'm', 's']);
 

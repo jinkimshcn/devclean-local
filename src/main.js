@@ -2,7 +2,7 @@ import { STRINGS, TABS, detectInitialLang, detectInitialTab } from './i18n.js';
 import { footerFreeLink, resultCtaLinks } from './links.js';
 import { GUIDES } from './guides-data.js';
 import { convertJsonTool } from './lib/convert.js';
-import { REGEX_PRESETS, findMatches, extractMatches, highlightMatches, normalizeFlags } from './lib/regex.js';
+import { REGEX_PRESETS, findMatches, extractMatches, highlightMatches, normalizeFlags, presetPattern, presetSample } from './lib/regex.js';
 import {
   countText,
   trimLines,
@@ -29,32 +29,70 @@ import { buildDemoJwt, decodeJwt } from './lib/jwt.js';
 import { CRON_PRESETS, buildCronExpression, explainCron, nextCronRuns, parseCron } from './lib/cron.js';
 
 const SAMPLES = {
-  json: `[
+  ko: {
+    json: `[
   {"id": 1, "name": "김진", "city": "서울", "note": "pipe | ok"},
   {"id": 2, "name": "Ada", "city": "Busan", "note": "comma, ok"}
 ]`,
-  csv: 'id,name,city\n1,김진,서울\n2,"Ada, L","Busan"',
-  regex: REGEX_PRESETS[2].sample,
-  text: '서울\n부산\n서울\n  대구  \n\n제주\n부산',
-  codec: 'https://example.com/search?q=한글&city=서울&n=2',
-  diffLeft: '{\n  "name": "김진",\n  "role": "ops"\n}',
-  diffRight: '{\n  "name": "김진",\n  "role": "lead",\n  "city": "서울"\n}',
-  jwt: buildDemoJwt({
-    sub: 'user-1',
-    name: '김진',
-    city: '서울',
-    role: 'ops',
-    iat: 1766620800,
-    exp: 4102444800
-  }),
-  jwtExpired: buildDemoJwt({
-    sub: 'user-1',
-    name: '김진',
-    iat: 1700000000,
-    exp: 1700003600
-  }),
-  cron: '0 9 * * 1-5'
+    csv: 'id,name,city\n1,김진,서울\n2,"Ada, L","Busan"',
+    text: '서울\n부산\n서울\n  대구  \n\n제주\n부산',
+    codec: 'https://example.com/search?q=한글&city=서울&n=2',
+    diffLeft: '{\n  "name": "김진",\n  "role": "ops"\n}',
+    diffRight: '{\n  "name": "김진",\n  "role": "lead",\n  "city": "서울"\n}',
+    jwt: buildDemoJwt({
+      sub: 'user-1',
+      name: '김진',
+      city: '서울',
+      role: 'ops',
+      iat: 1766620800,
+      exp: 4102444800
+    }),
+    jwtExpired: buildDemoJwt({
+      sub: 'user-1',
+      name: '김진',
+      iat: 1700000000,
+      exp: 1700003600
+    }),
+    cron: '0 9 * * 1-5'
+  },
+  en: {
+    json: `[
+  {"id": 1, "name": "Jin", "city": "Seoul", "note": "pipe | ok"},
+  {"id": 2, "name": "Ada", "city": "Busan", "note": "comma, ok"}
+]`,
+    csv: 'id,name,city\n1,Jin,Seoul\n2,"Ada, L","Busan"',
+    text: 'Seoul\nBusan\nSeoul\n  Daegu  \n\nJeju\nBusan',
+    codec: 'https://example.com/search?q=hello&city=Seoul&n=2',
+    diffLeft: '{\n  "name": "Jin",\n  "role": "ops"\n}',
+    diffRight: '{\n  "name": "Jin",\n  "role": "lead",\n  "city": "Seoul"\n}',
+    jwt: buildDemoJwt({
+      sub: 'user-1',
+      name: 'Jin',
+      city: 'Seoul',
+      role: 'ops',
+      iat: 1766620800,
+      exp: 4102444800
+    }),
+    jwtExpired: buildDemoJwt({
+      sub: 'user-1',
+      name: 'Jin',
+      iat: 1700000000,
+      exp: 1700003600
+    }),
+    cron: '0 9 * * 1-5'
+  }
 };
+
+function samples() {
+  return SAMPLES[state.lang] || SAMPLES.ko;
+}
+
+function revealResult(id) {
+  const el = $(id);
+  if (!el) return;
+  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  el.scrollIntoView({ block: mobile ? 'start' : 'nearest', inline: 'nearest' });
+}
 
 const CRON_OPTIONS = {
   minute: ['*', '*/5', '*/10', '*/15', '*/30', '0', '15', '30', '45'],
@@ -343,10 +381,10 @@ function renderPresets() {
     btn.addEventListener('click', () => {
       const preset = REGEX_PRESETS.find((item) => item.id === btn.dataset.preset);
       if (!preset) return;
-      $('regex-pattern').value = preset.pattern;
+      $('regex-pattern').value = presetPattern(preset, state.lang);
       state.regexFlags = preset.flags;
       syncFlagButtons();
-      if (!$('regex-input').value.trim()) $('regex-input').value = preset.sample;
+      if (!$('regex-input').value.trim()) $('regex-input').value = presetSample(preset, state.lang);
       runRegex();
     });
   });
@@ -738,24 +776,25 @@ function bind() {
   });
   $('lang-btn').addEventListener('click', () => setLang(state.lang === 'ko' ? 'en' : 'ko'));
 
-  $('json-pretty').addEventListener('click', () => runJson('pretty'));
-  $('json-minify').addEventListener('click', () => runJson('minify'));
-  $('json-validate').addEventListener('click', () => runJson('validate'));
-  $('json-csv').addEventListener('click', () => runJson('csv'));
-  $('json-md').addEventListener('click', () => runJson('markdown'));
-  $('json-from-csv').addEventListener('click', () => runJson('csv-to-json'));
-  const loadJsonExample = () => {
-    $('json-input').value = SAMPLES.json;
-    runJson('pretty');
+  const runJsonAndReveal = (action) => {
+    runJson(action);
+    revealResult('json-output-panel');
   };
-  $('json-sample').addEventListener('click', () => {
-    loadJsonExample();
-    $('json-output').scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  });
+  $('json-pretty').addEventListener('click', () => runJsonAndReveal('pretty'));
+  $('json-minify').addEventListener('click', () => runJsonAndReveal('minify'));
+  $('json-validate').addEventListener('click', () => runJsonAndReveal('validate'));
+  $('json-csv').addEventListener('click', () => runJsonAndReveal('csv'));
+  $('json-md').addEventListener('click', () => runJsonAndReveal('markdown'));
+  $('json-from-csv').addEventListener('click', () => runJsonAndReveal('csv-to-json'));
+  const loadJsonExample = () => {
+    $('json-input').value = samples().json;
+    runJson('pretty');
+    revealResult('json-output-panel');
+  };
+  $('json-sample').addEventListener('click', loadJsonExample);
   $('hero-try').addEventListener('click', () => {
     setTab('json');
     loadJsonExample();
-    $('json-output').scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
   $('json-clear').addEventListener('click', () => {
     $('json-input').value = '';
@@ -789,12 +828,13 @@ function bind() {
   $('regex-extract-dedupe').addEventListener('click', () => extractRegex(true));
   $('regex-sample').addEventListener('click', () => {
     const preset = REGEX_PRESETS[2];
-    $('regex-pattern').value = preset.pattern;
-    $('regex-input').value = preset.sample;
+    $('regex-pattern').value = presetPattern(preset, state.lang);
+    $('regex-input').value = presetSample(preset, state.lang);
     state.regexFlags = preset.flags;
     syncFlagButtons();
     runRegex();
     extractRegex(false);
+    revealResult('regex-output-panel');
   });
   $('regex-clear').addEventListener('click', () => {
     $('regex-pattern').value = '';
@@ -833,8 +873,9 @@ function bind() {
   $('text-snake').addEventListener('click', () => applyText(convertCase($('text-input').value, 'snake')));
   $('text-kebab').addEventListener('click', () => applyText(convertCase($('text-input').value, 'kebab')));
   $('text-sample').addEventListener('click', () => {
-    $('text-input').value = SAMPLES.text;
-    applyText(dedupeLines(SAMPLES.text));
+    $('text-input').value = samples().text;
+    applyText(dedupeLines(samples().text));
+    revealResult('text-output-panel');
   });
   $('text-clear').addEventListener('click', () => {
     $('text-input').value = '';
@@ -902,8 +943,9 @@ function bind() {
     syncResultCtas();
   });
   $('codec-sample').addEventListener('click', () => {
-    $('codec-input').value = SAMPLES.codec;
+    $('codec-input').value = samples().codec;
     $('codec-parse').click();
+    revealResult('codec-output-panel');
   });
   $('codec-clear').addEventListener('click', () => {
     $('codec-input').value = '';
@@ -938,10 +980,11 @@ function bind() {
   $('diff-left').addEventListener('input', renderDiff);
   $('diff-right').addEventListener('input', renderDiff);
   $('diff-sample').addEventListener('click', () => {
-    $('diff-left').value = SAMPLES.diffLeft;
-    $('diff-right').value = SAMPLES.diffRight;
+    $('diff-left').value = samples().diffLeft;
+    $('diff-right').value = samples().diffRight;
     $('diff-pretty').checked = true;
     renderDiff();
+    revealResult('diff-output-panel');
   });
   $('diff-clear').addEventListener('click', () => {
     $('diff-left').value = '';
@@ -952,8 +995,9 @@ function bind() {
   $('jwt-decode').addEventListener('click', runJwt);
   $('jwt-input').addEventListener('input', runJwt);
   $('jwt-sample').addEventListener('click', () => {
-    $('jwt-input').value = SAMPLES.jwt;
+    $('jwt-input').value = samples().jwt;
     runJwt();
+    revealResult('jwt-output-panel');
   });
   $('jwt-clear').addEventListener('click', () => {
     $('jwt-input').value = '';
@@ -974,8 +1018,9 @@ function bind() {
     });
   });
   $('cron-sample').addEventListener('click', () => {
-    $('cron-expr').value = SAMPLES.cron;
+    $('cron-expr').value = samples().cron;
     runCron();
+    revealResult('cron-output-panel');
   });
   $('cron-clear').addEventListener('click', () => {
     $('cron-expr').value = '';
@@ -1006,7 +1051,7 @@ function init() {
   startJwtClock();
   if (state.tab === 'jwt' && $('jwt-input').value.trim()) runJwt();
   if (state.tab === 'cron') {
-    if (!$('cron-expr').value.trim()) $('cron-expr').value = SAMPLES.cron;
+    if (!$('cron-expr').value.trim()) $('cron-expr').value = samples().cron;
     runCron();
   }
   syncResultCtas();
