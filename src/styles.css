@@ -156,13 +156,18 @@ button, input, select, textarea {
 }
 
 .btn-primary {
-  background: #c45112;
+  background: #8f360a;
   border-color: #ff8a3d;
-  color: #fff7f0;
+  color: #ffffff;
   font-weight: 700;
 }
 
-.btn-primary:hover { border-color: #ffd2b8; }
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: #7a2e08;
+  border-color: #ffd2b8;
+  color: #ffffff;
+}
 
 .btn-example {
   background: transparent;

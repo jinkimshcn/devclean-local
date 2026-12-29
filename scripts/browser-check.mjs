@@ -208,6 +208,62 @@ for (const tab of exampleTabs) {
 const desktopTryCount = await page.locator('[data-i18n="tryExample"]').count();
 if (desktopTryCount !== 1) errors.push(`Expected 1 desktop try-example button, found ${desktopTryCount}`);
 
+async function contrastRatio(page, selector) {
+  return page.locator(selector).evaluate((el) => {
+    const parse = (value) => {
+      const match = String(value).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+    };
+    const lin = (channel) => {
+      const c = channel / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    const style = getComputedStyle(el);
+    const fg = parse(style.color);
+    const bg = parse(style.backgroundColor);
+    if (!fg || !bg) return 0;
+    const lighter = Math.max(lum(fg), lum(bg));
+    const darker = Math.min(lum(fg), lum(bg));
+    return (lighter + 0.05) / (darker + 0.05);
+  });
+}
+
+async function assertPrimaryContrast(page, label) {
+  const selectors = ['#hero-try'];
+  if (await page.locator('#result-cta-paid').isVisible()) selectors.push('#result-cta-paid');
+  for (const selector of selectors) {
+    const button = page.locator(selector);
+    if (!(await button.isVisible())) continue;
+    const states = [
+      ['default', async () => {}],
+      ['hover', async () => { await button.hover(); }],
+      ['focus', async () => { await button.focus(); }]
+    ];
+    for (const [state, apply] of states) {
+      await apply();
+      const ratio = await contrastRatio(page, selector);
+      if (ratio < 4.5) {
+        errors.push(`${label} ${selector} ${state} contrast ${ratio.toFixed(2)} < 4.5`);
+      }
+    }
+  }
+}
+
+for (const contrastCase of [
+  { name: 'desktop-kr', width: 1280, height: 800, path: '?lang=ko' },
+  { name: 'desktop-en', width: 1280, height: 800, path: '?lang=en' },
+  { name: 'mobile-kr', width: 390, height: 844, path: '?lang=ko' },
+  { name: 'mobile-en', width: 390, height: 844, path: '?lang=en' }
+]) {
+  await page.setViewportSize({ width: contrastCase.width, height: contrastCase.height });
+  await page.goto(`${base}${contrastCase.path}`, { waitUntil: 'networkidle' });
+  await assertPrimaryContrast(page, `${contrastCase.name} first`);
+  await page.click('#hero-try');
+  await page.waitForFunction(() => document.getElementById('json-output').value.length > 0);
+  await assertPrimaryContrast(page, `${contrastCase.name} result`);
+}
+
 await browser.close();
 
 if (errors.length) {
